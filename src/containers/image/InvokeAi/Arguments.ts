@@ -30,6 +30,7 @@ const invokeArguments: ArgumentsData = [
             name: 'allow_credentials',
             description: 'Allow CORS credentials.',
             type: 'CheckBox',
+            defaultValue: true,
           },
           {
             name: 'allow_methods',
@@ -64,6 +65,21 @@ const invokeArguments: ArgumentsData = [
             type: 'Input',
             defaultValue: '127.0.0.1',
           },
+          {
+            name: 'http_compression_level',
+            description:
+              'Gzip compression level for HTTP API responses (0 disables compression, 1 fastest, 9 smallest).',
+            type: 'Number',
+            defaultValue: 9,
+            numberMin: 0,
+            numberMax: 9,
+          },
+          {
+            name: 'show_donation_link',
+            description: 'Show the Donate to InvokeAI link in the frontend menus.',
+            type: 'CheckBox',
+            defaultValue: true,
+          },
         ],
       },
       {
@@ -71,13 +87,17 @@ const invokeArguments: ArgumentsData = [
         items: [
           {
             name: 'multiuser',
-            description: 'Enable multiuser support. Requires user authentication and authorization.',
+            description:
+              'Enable multiuser support (default). Requires user authentication and authorization;' +
+              ' set false for single-user mode.',
             type: 'CheckBox',
+            defaultValue: true,
           },
           {
             name: 'strict_password_checking',
             description: 'Enforce strict password requirements in multi-user mode.',
             type: 'CheckBox',
+            defaultValue: false,
           },
         ],
       },
@@ -117,10 +137,40 @@ const invokeArguments: ArgumentsData = [
             defaultValue: 'databases',
           },
           {
+            name: 'db_url',
+            description: 'URL of a MySQL 8.4+ or MariaDB 10.11+ database to use instead of SQLite in db_dir.',
+            type: 'Input',
+          },
+          {
+            name: 'db_synchronous',
+            description: 'SQLite durability setting: full (safest) or normal (faster commits under WAL).',
+            type: 'DropDown',
+            defaultValue: 'full',
+            values: ['full', 'normal'],
+          },
+          {
             name: 'outputs_dir',
             description: 'Path to directory for outputs.',
             type: 'Directory',
             defaultValue: 'outputs',
+          },
+          {
+            name: 'fonts_dir',
+            description: 'Path to directory for custom fonts.',
+            type: 'Directory',
+            defaultValue: 'fonts',
+          },
+          {
+            name: 'fonts_storage_dir',
+            description: 'Path to application-managed uploaded fonts.',
+            type: 'Directory',
+            defaultValue: 'fonts-uploaded',
+          },
+          {
+            name: 'prompt_files_dir',
+            description: 'Directory holding prompt list files readable by the Prompts from File node.',
+            type: 'Directory',
+            defaultValue: 'prompt_files',
           },
           {
             name: 'image_subfolder_strategy',
@@ -249,6 +299,14 @@ const invokeArguments: ArgumentsData = [
               'The amount of working memory to keep available on the compute device (in GB).' +
               ' Has no effect if running on CPU. If you are experiencing OOM errors, try increasing this value.',
             type: 'Number',
+            defaultValue: 3,
+            numberMin: 0,
+          },
+          {
+            name: 'reserve_vram_gb',
+            description: 'Amount of VRAM (in GB) to subtract from the model cache available memory budget.',
+            type: 'Number',
+            defaultValue: 0,
             numberMin: 0,
           },
           {
@@ -276,6 +334,7 @@ const invokeArguments: ArgumentsData = [
               'Enable partial loading of models. Reduces VRAM requirements (at the cost of slower speed)' +
               ' by streaming the model from RAM to VRAM as needed.',
             type: 'CheckBox',
+            defaultValue: true,
           },
           {
             name: 'keep_ram_copy_of_weights',
@@ -283,6 +342,45 @@ const invokeArguments: ArgumentsData = [
               "Whether to keep a full RAM copy of a model's weights when loaded in VRAM." +
               ' Increases RAM usage but speeds up model switching and LoRA patching.',
             type: 'CheckBox',
+          },
+          {
+            name: 'offload_on_architecture_switch',
+            description: 'Move unused models from VRAM to RAM when switching main model architectures on the same GPU.',
+            type: 'CheckBox',
+            defaultValue: true,
+          },
+          {
+            name: 'clear_vram_after_session',
+            description:
+              'Move models from VRAM to RAM after every queue item to return freed memory to the GPU driver.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'fp8_compute',
+            description:
+              'Run scaled fp8 checkpoint matmuls on fp8 tensor cores (NVIDIA Ada/SM 8.9+ or supported ROCm).',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'fp8_compute_full_precision_hints',
+            description:
+              'Honor per-layer full_precision_matrix_mult hints in scaled-fp8 checkpoints when fp8_compute is on.',
+            type: 'CheckBox',
+            defaultValue: true,
+          },
+          {
+            name: 'int8_compute',
+            description: 'Run int8 convrot quantized builds on int8 tensor cores (NVIDIA SM 8.0+ with Triton).',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'async_weight_streaming',
+            description: 'Stream partially loaded model weights from page-locked RAM to GPU asynchronously.',
+            type: 'CheckBox',
+            defaultValue: false,
           },
           {
             name: 'pytorch_cuda_alloc_conf',
@@ -294,11 +392,22 @@ const invokeArguments: ArgumentsData = [
           {
             name: 'device',
             description:
-              'Preferred execution device. auto will choose the device depending on the hardware platform,' +
-              ' installed torch capabilities, and supports cuda:N device numbers.',
+              'Preferred execution device. auto chooses based on hardware and supports cuda:N / xpu:N device numbers.',
             type: 'DropDown',
             defaultValue: 'auto',
-            values: ['auto', 'cpu', 'cuda', 'mps', 'cuda:N'],
+            values: ['auto', 'cpu', 'cuda', 'mps', 'xpu', 'cuda:N', 'xpu:N'],
+          },
+          {
+            name: 'generation_devices',
+            description: 'Devices for parallel multi-GPU generation ("auto" or list like ["cuda:0", "cuda:1"]).',
+            type: 'Input',
+            defaultValue: 'auto',
+          },
+          {
+            name: 'offload_text_encoders_to_idle_gpus',
+            description: 'Load text encoders onto an idle GPU when running on multiple GPUs.',
+            type: 'CheckBox',
+            defaultValue: true,
           },
           {
             name: 'precision',
@@ -311,10 +420,42 @@ const invokeArguments: ArgumentsData = [
             values: ['auto', 'float16', 'bfloat16', 'float32'],
           },
           {
+            name: 'rocm_aotriton_experimental',
+            description: 'Use AOTriton fused attention kernels on experimental AMD GPUs (auto, on, or off).',
+            type: 'DropDown',
+            defaultValue: 'auto',
+            values: ['auto', 'on', 'off'],
+          },
+          {
             name: 'sequential_guidance',
             description:
               'Whether to calculate guidance in serial instead of in parallel, lowering memory requirements.',
             type: 'CheckBox',
+          },
+          {
+            name: 'noise_dtype',
+            description: 'Dtype used for seeded noise generation (float32 is cross-platform consistent).',
+            type: 'DropDown',
+            defaultValue: 'float32',
+            values: ['float32', 'float16'],
+          },
+          {
+            name: 'wan_memory_optimization',
+            description: 'Enable experimental Wan memory optimizations at the cost of slower generation.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'pid_memory_optimization',
+            description: 'Enable experimental PiD decode memory optimizations (halves peak activation memory).',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'tiny_autoencoder_previews',
+            description: 'Render denoising previews using an installed Tiny AutoEncoder instead of linear projection.',
+            type: 'CheckBox',
+            defaultValue: false,
           },
           {
             name: 'attention_type',
@@ -331,10 +472,24 @@ const invokeArguments: ArgumentsData = [
             values: ['auto', 'balanced', 'max', '1', '2', '3', '4', '5', '6', '7', '8'],
           },
           {
+            name: 'attention_backend',
+            description: 'Attention kernel for diffusion models (auto, sage, cudnn, flash, efficient, math).',
+            type: 'DropDown',
+            defaultValue: 'auto',
+            values: ['auto', 'sage', 'cudnn', 'flash', 'efficient', 'math'],
+          },
+          {
             name: 'force_tiled_decode',
             description:
               'Whether to enable tiled VAE decode (reduces memory consumption with some performance penalty).',
             type: 'CheckBox',
+          },
+          {
+            name: 'auto_tiled_decode',
+            description:
+              'Automatically decode large images in tiles when untiled decode would exceed GPU working memory.',
+            type: 'CheckBox',
+            defaultValue: true,
           },
         ],
       },
@@ -345,6 +500,7 @@ const invokeArguments: ArgumentsData = [
             name: 'patchmatch',
             description: 'Enable patchmatch inpaint code.',
             type: 'CheckBox',
+            defaultValue: true,
           },
           {
             name: 'pil_compress_level',
@@ -439,6 +595,17 @@ const invokeArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: 'allow_private_download_urls',
+            description: 'Allow model downloads from loopback, link-local, and private network addresses.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'download_proxy',
+            description: 'Optional HTTP proxy URL for model downloads.',
+            type: 'Input',
+          },
+          {
             name: 'unsafe_disable_picklescan',
             description:
               'UNSAFE. Disable the picklescan security check during model installation.' +
@@ -452,6 +619,36 @@ const invokeArguments: ArgumentsData = [
               ' unknown in the database with no metadata. If disabled, unknown models' +
               ' will be rejected during installation.',
             type: 'CheckBox',
+            defaultValue: true,
+          },
+        ],
+      },
+      {
+        section: 'Gallery Image Index',
+        items: [
+          {
+            name: 'image_index_enabled',
+            description: 'Maintain a semantic embedding index of gallery images and videos for semantic search.',
+            type: 'CheckBox',
+            defaultValue: true,
+          },
+          {
+            name: 'image_index_model',
+            description: 'CLIP Vision or SigLIP model name used to embed gallery images and video thumbnails.',
+            type: 'Input',
+            defaultValue: 'DFN2B-CLIP-ViT-L-14-39B',
+          },
+          {
+            name: 'image_index_device',
+            description: 'Set to cpu to compute image embeddings on CPU without using VRAM during generations.',
+            type: 'Input',
+          },
+          {
+            name: 'image_index_batch_size',
+            description: 'Number of gallery items embedded per batch by the image index worker.',
+            type: 'Number',
+            defaultValue: 8,
+            numberMin: 1,
           },
         ],
       },
@@ -486,6 +683,26 @@ const invokeArguments: ArgumentsData = [
           {
             name: 'external_alibabacloud_base_url',
             description: 'Base URL override for Alibaba Cloud DashScope image generation.',
+            type: 'Input',
+          },
+          {
+            name: 'external_atlascloud_api_key',
+            description: 'API key for Atlas Cloud image generation.',
+            type: 'Input',
+          },
+          {
+            name: 'external_atlascloud_base_url',
+            description: 'Base URL override for Atlas Cloud image generation.',
+            type: 'Input',
+          },
+          {
+            name: 'external_minimax_api_key',
+            description: 'API key for MiniMax image generation.',
+            type: 'Input',
+          },
+          {
+            name: 'external_minimax_base_url',
+            description: 'Base URL override for MiniMax image generation.',
             type: 'Input',
           },
           {
