@@ -129,7 +129,7 @@ const comfyRocmArguments: ArgumentsData = [
           {
             name: '--disable-api-nodes',
             description:
-              'Disable loading all api nodes. Also prevents the frontend from communicating with the internet.',
+              'Deprecated alias for --offline. Use --offline, or --disable-partner-nodes to only disable partner nodes.',
             type: 'CheckBox',
           },
           {
@@ -176,6 +176,11 @@ const comfyRocmArguments: ArgumentsData = [
             type: 'Directory',
           },
           {
+            name: '--previews-directory',
+            description: 'Set the directory for generated asset previews. Overrides --base-directory.',
+            type: 'Directory',
+          },
+          {
             name: '--user-directory',
             description: 'Set the ComfyUI user directory with an absolute path. Overrides --base-directory.',
             type: 'Directory',
@@ -209,7 +214,7 @@ const comfyRocmArguments: ArgumentsData = [
           {
             name: '--cuda-device',
             description:
-              "Set the ids of cuda devices this instance will use, as a comma-separated list (e.g. '0' or '0,1'). All other devices will not be visible.",
+              "Set the ids of cuda devices this instance will use, as a comma-separated list (e.g. '0' or '0,1'), or 'all' to leave all currently visible devices available. All other devices will not be visible.",
             type: 'Input',
           },
           {
@@ -321,8 +326,7 @@ const comfyRocmArguments: ArgumentsData = [
           },
           {
             name: '--disable-triton-backend',
-            description:
-              'Force-disable the comfy-kitchen Triton backend, overriding the automatic ROCm/AMD default and --enable-triton-backend.',
+            description: 'Force-disable the comfy-kitchen Triton backend, overriding --enable-triton-backend.',
             type: 'CheckBox',
           },
           {
@@ -358,6 +362,19 @@ const comfyRocmArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: '--force-output-rerun',
+            description:
+              'Re-execute output nodes (OUTPUT_NODE=True) on every run even when cached so they write output files again. Upstream nodes stay cached.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--max-concurrent-workflows',
+            description: 'Maximum number of workflows in flight. Must be at least 1. Default is 1 (no concurrency).',
+            type: 'Number',
+            defaultValue: 1,
+            numberMin: 1,
+          },
+          {
             name: '--use-quad-cross-attention',
             description: 'Use the sub-quadratic cross attention optimization.',
             type: 'CheckBox',
@@ -375,6 +392,11 @@ const comfyRocmArguments: ArgumentsData = [
           {
             name: '--use-flash-attention',
             description: 'Use FlashAttention.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--use-ck-attention',
+            description: 'Use Comfy Kitchen attention.',
             type: 'CheckBox',
           },
         ],
@@ -431,6 +453,11 @@ const comfyRocmArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: '--enable-agent',
+            description: 'Enable the ComfyUI agent feature.',
+            type: 'CheckBox',
+          },
+          {
             name: '--disable-manager-ui',
             description:
               'Disables only the ComfyUI-Manager UI and endpoints. Scheduled installations and similar background tasks will still operate.',
@@ -442,11 +469,28 @@ const comfyRocmArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: '--enable-assets',
+            description:
+              'Enable the assets system (API routes, database synchronization, and background scanning). Off by default.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--disable-assets',
+            description: 'Disable the assets system, even when --enable-assets is also given.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--disable-product-tips',
+            description:
+              'Hide console tips about new products from Comfy-Org. Same as setting COMFYUI_DISABLE_PRODUCT_TIPS=1.',
+            type: 'CheckBox',
+          },
+          {
             name: '--verbose',
             description: 'Set the logging level',
             type: 'DropDown',
             defaultValue: 'INFO',
-            values: ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],
+            values: ['DEBUG', 'DETAIL', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],
           },
         ],
       },
