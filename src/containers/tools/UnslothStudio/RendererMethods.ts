@@ -16,8 +16,8 @@ const UPDATE_TIME_KEY = 'update-time-unsloth-studio';
 export const TAG_KEY = 'installed-tag-unsloth-studio';
 
 const INSTALL_COMMAND = isWin
-  ? 'irm https://unsloth.ai/install.ps1 | iex'
-  : 'curl -fsSL https://unsloth.ai/install.sh | sh';
+  ? '$env:UNSLOTH_SKIP_AUTOSTART=1; irm https://unsloth.ai/install.ps1 | iex'
+  : 'curl -fsSL https://unsloth.ai/install.sh | UNSLOTH_SKIP_AUTOSTART=1 sh';
 
 export async function fetchLatestUnslothTag(): Promise<string | undefined> {
   try {
@@ -220,7 +220,7 @@ function startUpdate(stepper: InstallationStepper) {
   stepper.initialSteps(['Update Unsloth Studio', 'Finish']);
 
   stepper
-    .executeTerminalCommands(INSTALL_COMMAND)
+    .executeTerminalCommands('unsloth studio update')
     .then(async () => {
       const currentDate = new Date();
       stepper.storage.set(UPDATE_TIME_KEY, currentDate.toLocaleString());
@@ -234,7 +234,7 @@ function startUpdate(stepper: InstallationStepper) {
       stepper.showFinalStep(
         'success',
         'Unsloth Studio Updated Successfully!',
-        'Unsloth Studio has been re-installed and updated to the latest version.',
+        'Unsloth Studio has been updated to the latest version.',
       );
     })
     .catch(() => {
