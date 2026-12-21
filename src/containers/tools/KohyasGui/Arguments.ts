@@ -53,7 +53,7 @@ const bmaltaisArguments: ArgumentsData = [
       },
       {
         name: '--headless',
-        description: 'Indicates whether the server is headless.',
+        description: 'Hide local GUI file/folder dialogs when running in a headless environment.',
         type: 'CheckBox',
       },
       {
@@ -73,7 +73,7 @@ const bmaltaisArguments: ArgumentsData = [
       },
       {
         name: '--do_not_use_shell',
-        description: 'Enforce not to use shell=True when running external commands.',
+        description: 'Accepted for compatibility; has no effect because commands never use a shell.',
         type: 'CheckBox',
       },
       {
@@ -94,6 +94,11 @@ const bmaltaisArguments: ArgumentsData = [
       {
         name: '--noverify',
         description: 'Disable requirements verification.',
+        type: 'CheckBox',
+      },
+      {
+        name: '--classic',
+        description: 'Open the classic GUI (v27 and older).',
         type: 'CheckBox',
       },
     ],
