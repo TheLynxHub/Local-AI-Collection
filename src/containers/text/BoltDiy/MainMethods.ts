@@ -4,11 +4,12 @@ import {checkWhich, isGitTypeInstalled, LINE_ENDING} from '../../../utils/mainUt
 import {isNpmVersionAbove12} from '../../../utils/npmUtils';
 
 async function getRunCommands(): Promise<string | string[]> {
-  return `npm run dev ${LINE_ENDING}`;
+  return `pnpm run dev ${LINE_ENDING}`;
 }
 
 function mainIpc(utils: MainModuleUtils) {
   utils.ipc.handle('is_boltdiy_nodejs_installed', () => checkWhich('node'));
+  utils.ipc.handle('is_boltdiy_pnpm_installed', () => checkWhich('pnpm'));
   utils.ipc.handle('is_boltdiy_npm_version_above_12', () => isNpmVersionAbove12());
 }
 

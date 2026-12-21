@@ -16,9 +16,14 @@ function startInstall(stepper: InstallationStepper) {
 
   const checkNode = (): Promise<boolean> => stepper.ipc.invoke('is_boltdiy_nodejs_installed');
   const installPackages = (dir: string) =>
-    stepper.ipc.invoke('is_boltdiy_npm_version_above_12').then((isAbove12: boolean) => {
-      const flags = isAbove12 ? ' --allow-remote=all --dangerously-allow-all-scripts' : '';
-      return stepper.executeTerminalCommands(`npm i${flags}`, dir);
+    stepper.ipc.invoke('is_boltdiy_pnpm_installed').then((isPnpmInstalled: boolean) => {
+      if (isPnpmInstalled) {
+        return stepper.executeTerminalCommands('pnpm install', dir);
+      }
+      return stepper.ipc.invoke('is_boltdiy_npm_version_above_12').then((isAbove12: boolean) => {
+        const flags = isAbove12 ? ' --allow-remote=all --dangerously-allow-all-scripts' : '';
+        return stepper.executeTerminalCommands([`npm i -g pnpm${flags}`, 'pnpm install'], dir);
+      });
     });
   const installBolt = () => {
     stepper.cloneRepository(REPO_URL).then(dir => {
@@ -109,13 +114,16 @@ function catchAddress(line: string): string | undefined {
 
 function startUpdate(stepper: InstallationStepper, dir?: string) {
   stepper.initialSteps(['Updating', 'Completed']);
-  stepper.executeTerminalCommands('git pull && npm i', dir).then(() => {
-    stepper.setUpdated();
-    stepper.showFinalStep(
-      'success',
-      'Bolt.Diy Updated Successfully!',
-      `Bolt.Diy has been updated to the latest version. You can now enjoy the new features and improvements.`,
-    );
+  stepper.ipc.invoke('is_boltdiy_pnpm_installed').then((isPnpmInstalled: boolean) => {
+    const commands = isPnpmInstalled ? ['git pull', 'pnpm install'] : ['git pull', 'npm i -g pnpm', 'pnpm install'];
+    stepper.executeTerminalCommands(commands, dir).then(() => {
+      stepper.setUpdated();
+      stepper.showFinalStep(
+        'success',
+        'Bolt.Diy Updated Successfully!',
+        `Bolt.Diy has been updated to the latest version. You can now enjoy the new features and improvements.`,
+      );
+    });
   });
 }
 
