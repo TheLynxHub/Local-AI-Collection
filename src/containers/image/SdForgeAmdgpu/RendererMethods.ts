@@ -15,7 +15,7 @@ function startInstall(stepper: InstallationStepper) {
 }
 
 async function cardInfo(api: CardInfoApi, callback: CardInfoCallback) {
-  return CardInfo(SdAMD_URL, 'RendererMethods', api, callback);
+  return CardInfo(SdAMD_URL, '/extensions', api, callback);
 }
 
 const SD_FORGE_AMD_RM: CardRendererMethods = {
