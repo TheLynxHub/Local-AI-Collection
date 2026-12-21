@@ -30,6 +30,11 @@ const vladmandicArguments: ArgumentsData = [
             type: 'File',
           },
           {
+            name: '--secrets',
+            description: 'Use specific server secrets file, default: secrets.json',
+            type: 'File',
+          },
+          {
             name: '--ui-config',
             description: 'Use specific UI configuration file, default: ui-config.json',
             type: 'File',
@@ -47,6 +52,26 @@ const vladmandicArguments: ArgumentsData = [
           {
             name: '--freeze',
             description: 'Disable editing settings',
+            type: 'CheckBox',
+          },
+          {
+            name: '--disable',
+            description: 'Disable specific UI tabs',
+            type: 'Input',
+          },
+          {
+            name: '--theme',
+            description: 'Override UI theme',
+            type: 'Input',
+          },
+          {
+            name: '--locale',
+            description: 'Override UI locale',
+            type: 'Input',
+          },
+          {
+            name: '--enso',
+            description: 'Enable Enso frontend',
             type: 'CheckBox',
           },
         ],
@@ -126,6 +151,11 @@ const vladmandicArguments: ArgumentsData = [
       {
         section: 'HTTP',
         items: [
+          {
+            name: '--offline',
+            description: 'Enable offline mode (disables network requests)',
+            type: 'CheckBox',
+          },
           {
             name: '--server-name',
             description: 'Sets hostname of server',
@@ -314,6 +344,21 @@ const vladmandicArguments: ArgumentsData = [
             description: 'Force use xFormers cross-optimization',
             type: 'CheckBox',
           },
+          {
+            name: '--use-nightly',
+            description: 'Force use nightly torch builds',
+            type: 'CheckBox',
+          },
+          {
+            name: '--no-half',
+            description: 'Do not switch the model to 16-bit float',
+            type: 'CheckBox',
+          },
+          {
+            name: '--no-half-vae',
+            description: 'Do not switch VAE model to 16-bit float',
+            type: 'CheckBox',
+          },
         ],
       },
       {
@@ -327,6 +372,11 @@ const vladmandicArguments: ArgumentsData = [
           {
             name: '--experimental',
             description: 'Allow unsupported versions of libraries',
+            type: 'CheckBox',
+          },
+          {
+            name: '--new',
+            description: 'Force newer/untested version of libraries',
             type: 'CheckBox',
           },
           {
@@ -356,7 +406,12 @@ const vladmandicArguments: ArgumentsData = [
           },
           {
             name: '--debug',
-            description: 'Run installer with debug logging',
+            description: 'Run with debug logging',
+            type: 'CheckBox',
+          },
+          {
+            name: '--trace',
+            description: 'Run with trace logging',
             type: 'CheckBox',
           },
           {
@@ -366,10 +421,10 @@ const vladmandicArguments: ArgumentsData = [
           },
           {
             name: '--monitor',
-            description: 'Monitor load and log in specific periods',
+            description: 'Run memory monitor interval in seconds (default: -1)',
             type: 'Number',
-            defaultValue: 0,
-            numberMin: 0,
+            defaultValue: -1,
+            numberMin: -1,
           },
           {
             name: '--status',
