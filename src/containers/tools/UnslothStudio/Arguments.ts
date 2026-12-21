@@ -25,11 +25,22 @@ const unslothStudioArguments: ArgumentsData = [
           },
           {
             name: '--parallel',
-            description: 'llama-server parallel decode slots (1..64). Default is 1.',
-            defaultValue: 1,
+            description: 'llama-server parallel decode slots (1..64). Default is 4.',
+            defaultValue: 4,
             type: 'Number',
             numberMin: 1,
             numberMax: 64,
+          },
+          {
+            name: '--frontend',
+            description: 'Custom path to the Unsloth Studio frontend build directory.',
+            type: 'Directory',
+          },
+          {
+            name: '--models-dir',
+            description:
+              'Add a folder of local models to Unsloth Studio (saved as a Custom Folder in Chat and Train model pickers).',
+            type: 'Directory',
           },
           {
             name: '--api-only',
@@ -68,6 +79,24 @@ const unslothStudioArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: '--no-cloudflare',
+            description:
+              'Force the Cloudflare HTTPS tunnel off, including the saved auto-start setting (does not change a raw wildcard bind).',
+            defaultValue: false,
+            type: 'CheckBox',
+          },
+          {
+            name: '--ssl-certfile',
+            description:
+              'Serve HTTPS directly with this certificate (PEM, full chain). Requires --ssl-keyfile; cannot be combined with --secure or --cloudflare.',
+            type: 'File',
+          },
+          {
+            name: '--ssl-keyfile',
+            description: 'Private key (PEM) for --ssl-certfile.',
+            type: 'File',
+          },
+          {
             name: '--enable-tools',
             description: 'Force server-side tools (web search, code execution) on.',
             defaultValue: false,
@@ -76,6 +105,13 @@ const unslothStudioArguments: ArgumentsData = [
           {
             name: '--disable-tools',
             description: 'Force server-side tools (web search, code execution) off.',
+            defaultValue: false,
+            type: 'CheckBox',
+          },
+          {
+            name: '--disable-dns-pinning',
+            description:
+              'Send the hostname (not the validated IP) in web fetches through an explicit HTTP(S)_PROXY so the proxy can apply hostname policy and TLS interception.',
             defaultValue: false,
             type: 'CheckBox',
           },
@@ -92,6 +128,27 @@ const unslothStudioArguments: ArgumentsData = [
   {
     category: 'Environment Variables',
     sections: [
+      {
+        section: 'Paths & Storage',
+        items: [
+          {
+            name: 'UNSLOTH_HOME',
+            description:
+              'Master root directory for Unsloth Studio and sibling runtimes (llama.cpp, whisper.cpp, node).',
+            type: 'Directory',
+          },
+          {
+            name: 'UNSLOTH_STUDIO_HOME',
+            description: 'Override the Unsloth Studio data and virtual environment directory.',
+            type: 'Directory',
+          },
+          {
+            name: 'UNSLOTH_LLAMA_CPP_PATH',
+            description: 'Override the path to the managed llama.cpp directory.',
+            type: 'Directory',
+          },
+        ],
+      },
       {
         section: 'Performance & Optimization',
         items: [
@@ -114,6 +171,20 @@ const unslothStudioArguments: ArgumentsData = [
             defaultValue: '',
             type: 'Input',
           },
+          {
+            name: 'UNSLOTH_STUDIO_NO_FILE_LOG',
+            description: 'Set to 1 to disable writing server logs to files under ~/.unsloth/studio/logs/server/.',
+            type: 'DropDown',
+            values: ['0', '1'],
+            defaultValue: '0',
+          },
+          {
+            name: 'UNSLOTH_STUDIO_SYNC_FILE_LOG',
+            description: 'Set to 1 to write server log files synchronously instead of asynchronously.',
+            type: 'DropDown',
+            values: ['0', '1'],
+            defaultValue: '0',
+          },
         ],
       },
       {
@@ -130,6 +201,40 @@ const unslothStudioArguments: ArgumentsData = [
             description: 'Set the bootstrap password timeout in seconds (default 3600). Use 0 or negative to disable.',
             defaultValue: 3600,
             type: 'Number',
+          },
+          {
+            name: 'UNSLOTH_STUDIO_SSL_CERTFILE',
+            description: 'PEM certificate file (full chain) to serve HTTPS directly when --ssl-certfile is not passed.',
+            type: 'File',
+          },
+          {
+            name: 'UNSLOTH_STUDIO_SSL_KEYFILE',
+            description: 'PEM private key file for UNSLOTH_STUDIO_SSL_CERTFILE.',
+            type: 'File',
+          },
+          {
+            name: 'UNSLOTH_STUDIO_DISABLE_PUBLIC_CHECK',
+            description:
+              'Set to 1 to opt out of third-party ifconfig.me and check-host.net startup reachability lookups.',
+            type: 'DropDown',
+            values: ['0', '1'],
+            defaultValue: '0',
+          },
+          {
+            name: 'UNSLOTH_STUDIO_BLOCK_PRIVATE_PROVIDER_URLS',
+            description:
+              'Set to 1 on shared hosts to prevent external provider connections from targeting private addresses.',
+            type: 'DropDown',
+            values: ['0', '1'],
+            defaultValue: '0',
+          },
+          {
+            name: 'UNSLOTH_STUDIO_DISABLE_DNS_PINNING',
+            description:
+              'Set to 1 to disable DNS pinning on proxied web fetches (equivalent to --disable-dns-pinning).',
+            type: 'DropDown',
+            values: ['0', '1'],
+            defaultValue: '0',
           },
           {
             name: 'UNSLOTH_STUDIO_ENABLE_MCP',
