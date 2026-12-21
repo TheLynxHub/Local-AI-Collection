@@ -142,7 +142,7 @@ function startInstall(stepper: InstallationStepper) {
           stepper.showFinalStep('success', "You're All Set!", "Langflow is already installed. You're good to go!");
         } else {
           stepper.nextStep().then(() => {
-            stepper.executeTerminalCommands([`${pipCommand} install uv`, 'uv pip install langflow']).then(() => {
+            stepper.executeTerminalCommands([`${pipCommand} install uv`, 'uv pip install langflow -U']).then(() => {
               stepper.setInstalled();
               const currentDate = new Date();
               stepper.storage.set(INSTALL_TIME_KEY, currentDate.toLocaleString());
@@ -157,7 +157,7 @@ function startInstall(stepper: InstallationStepper) {
 
 function startUpdate(stepper: InstallationStepper) {
   stepper.initialSteps(['Update Langflow', 'Complete Update']);
-  stepper.executeTerminalCommands('pip install --upgrade langflow').then(() => {
+  stepper.executeTerminalCommands('uv pip install langflow -U').then(() => {
     const currentDate = new Date();
     stepper.storage.set(UPDATE_TIME_KEY, currentDate.toLocaleString());
     stepper.setUpdated();
