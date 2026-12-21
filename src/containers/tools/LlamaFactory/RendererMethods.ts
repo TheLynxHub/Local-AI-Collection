@@ -132,16 +132,18 @@ function startInstall(stepper: InstallationStepper) {
   const pipCommand = getPythonCommandByOs().pip;
 
   const installReqs = (dir: string) => {
-    stepper.executeTerminalCommands(`${pipCommand} install -e .[metrics]`, dir).then(() => {
-      stepper.nextStep().then(() => {
-        stepper.setInstalled(dir);
-        stepper.showFinalStep(
-          'success',
-          'LLaMA Factory installation complete!',
-          'All installation steps completed successfully. Your LLaMA Factory environment is ready for use.',
-        );
+    stepper
+      .executeTerminalCommands([`${pipCommand} install -e .`, `${pipCommand} install -r requirements/metrics.txt`], dir)
+      .then(() => {
+        stepper.nextStep().then(() => {
+          stepper.setInstalled(dir);
+          stepper.showFinalStep(
+            'success',
+            'LLaMA Factory installation complete!',
+            'All installation steps completed successfully. Your LLaMA Factory environment is ready for use.',
+          );
+        });
       });
-    });
   };
 
   stepper.initialSteps(['LLaMA Factory', 'Clone', 'Install Dependencies', 'Finish']);
