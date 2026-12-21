@@ -132,6 +132,17 @@ const hermesAgentArguments: ArgumentsData = [
             type: 'Input',
           },
           {
+            name: 'HERMES_INFERENCE_MODEL',
+            description: 'Override inference model for this invocation (e.g. anthropic/claude-sonnet-4.6).',
+            type: 'Input',
+          },
+          {
+            name: 'HERMES_ACCEPT_HOOKS',
+            description: 'Auto-approve unseen shell hooks declared in config.yaml without a TTY prompt.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
             name: 'HERMES_HOME',
             description: 'Override Hermes config and state directory (default: ~/.hermes).',
             type: 'Directory',
@@ -365,11 +376,15 @@ const hermesAgentArguments: ArgumentsData = [
               'chat',
               'dashboard',
               'gateway',
+              'model',
+              'fallback',
+              'sessions',
               'profile',
               'setup',
               'doctor',
               'status',
               'auth',
+              'logout',
               'cron',
               'skills',
               'memory',
@@ -381,6 +396,8 @@ const hermesAgentArguments: ArgumentsData = [
               'project',
               'security audit',
               'logs',
+              'debug',
+              'console',
               'config',
               'insights',
               'version',
@@ -430,18 +447,41 @@ const hermesAgentArguments: ArgumentsData = [
           },
           {
             name: '--provider <provider_name>',
-            description: 'Force a specific provider (openrouter, nous, anthropic, openai-api, gemini, etc.).',
+            description: 'Force a specific provider (openrouter, nous, anthropic, openai-api, gemini, custom, etc.).',
+            type: 'Input',
+          },
+          {
+            name: '--reasoning <level>',
+            description: 'Reasoning effort level for this invocation.',
+            type: 'DropDown',
+            values: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
+          },
+          {
+            name: '--base-url <url>',
+            description: 'OpenAI-compatible endpoint URL for --provider custom.',
+            type: 'Input',
+          },
+          {
+            name: '--api-key <key>',
+            description: 'API key for this launch only (not persisted).',
             type: 'Input',
           },
           {
             name: '-q <prompt>',
-            description: 'Run a single prompt non-interactively and exit.',
+            description: 'Query to run (seeds interactive session on TTY, or answers and exits with --oneshot/-Q).',
             type: 'Input',
           },
           {
-            name: '-p <prompt>',
-            description: 'Run a single prompt non-interactively and exit.',
-            type: 'Input',
+            name: '--oneshot',
+            description: 'With -q/--query-file: answer the query and exit instead of starting interactive chat.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--format <format>',
+            description: 'Output format for single-query mode (-q): plain text or newline-delimited JSON events.',
+            type: 'DropDown',
+            values: ['text', 'stream-json'],
+            defaultValue: 'text',
           },
           {
             name: '-z <prompt>',
@@ -494,6 +534,16 @@ const hermesAgentArguments: ArgumentsData = [
             type: 'Input',
           },
           {
+            name: '--create-if-missing',
+            description: 'With --continue <name>: create a new session with that title if none matches.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--no-restore-cwd',
+            description: 'Do not change into a resumed session recorded working directory.',
+            type: 'CheckBox',
+          },
+          {
             name: '--in <dir>',
             description: 'Change into directory before starting or resuming.',
             type: 'Directory',
@@ -501,6 +551,11 @@ const hermesAgentArguments: ArgumentsData = [
           {
             name: '--worktree',
             description: 'Start in an isolated git worktree for parallel-agent workflows.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--accept-hooks',
+            description: 'Auto-approve unseen shell hooks declared in config.yaml without a TTY prompt.',
             type: 'CheckBox',
           },
           {
@@ -534,8 +589,18 @@ const hermesAgentArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: '--native',
+            description: 'With --tui: use native terminal scrollback and disable mouse tracking.',
+            type: 'CheckBox',
+          },
+          {
             name: '--cli',
             description: 'Force classic prompt_toolkit REPL interface.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--dev',
+            description: 'With --tui: run TypeScript sources via tsx (skip dist build).',
             type: 'CheckBox',
           },
           {
@@ -548,6 +613,17 @@ const hermesAgentArguments: ArgumentsData = [
             description: 'Maximum tool-calling iterations per turn.',
             type: 'Number',
             numberMin: 1,
+          },
+          {
+            name: '--run-budget <seconds>',
+            description: 'Optional wall-clock budget in seconds for each conversation run.',
+            type: 'Number',
+            numberMin: 1,
+          },
+          {
+            name: '--cpu-profile <path>',
+            description: 'Profile process with cProfile and write pstats report on exit.',
+            type: 'File',
           },
           {
             name: '--profile <profile_name>',
@@ -644,6 +720,30 @@ const hermesAgentArguments: ArgumentsData = [
             type: 'DropDown',
             defaultValue: 'quick',
             values: ['quick', 'full', 'off'],
+          },
+          {
+            name: 'agent.reasoning_effort',
+            description: 'Persistent default reasoning effort level for agent runs.',
+            type: 'DropDown',
+            values: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
+          },
+          {
+            name: 'agent.max_turns',
+            description: 'Default maximum tool-calling iterations per conversation turn.',
+            type: 'Number',
+            numberMin: 1,
+          },
+          {
+            name: 'agent.run_budget_seconds',
+            description: 'Default wall-clock budget in seconds for each conversation run.',
+            type: 'Number',
+            numberMin: 1,
+          },
+          {
+            name: 'hooks_auto_accept',
+            description: 'Auto-approve unseen shell hooks declared in config.yaml without prompting.',
+            type: 'CheckBox',
+            defaultValue: false,
           },
         ],
       },
