@@ -25,6 +25,30 @@ const loraManagerArguments: ArgumentsData = [
           },
         ],
       },
+      {
+        section: 'Storage & Logging',
+        items: [
+          {
+            name: '--settings-path',
+            description:
+              'Explicit settings directory (settings.json, cache/, wildcards/, backups/, logs/, stats/). ' +
+              'Overrides portable mode and the default user config dir.',
+            type: 'Directory',
+          },
+          {
+            name: '--log-level',
+            description: 'Set logging level for the standalone server (default: INFO)',
+            type: 'DropDown',
+            values: ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],
+            defaultValue: 'INFO',
+          },
+          {
+            name: '--verbose',
+            description: 'Enable verbose logging (equivalent to --log-level DEBUG)',
+            type: 'CheckBox',
+          },
+        ],
+      },
     ],
   },
 ];
