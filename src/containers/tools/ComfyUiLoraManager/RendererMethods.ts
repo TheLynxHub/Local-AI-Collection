@@ -86,8 +86,9 @@ export function parseStringToArgs(args: string): ChosenArgument[] {
 }
 
 function startInstall(stepper: InstallationStepper) {
+  const pipCommand = getPythonCommandByOs().pip;
   const installReqs = (dir: string) => {
-    stepper.executeTerminalCommands('pip install -r requirements.txt', dir).then(() => {
+    stepper.executeTerminalCommands(`${pipCommand} install -r requirements.txt`, dir).then(() => {
       stepper.setInstalled(dir);
       stepper.showFinalStep(
         'success',
