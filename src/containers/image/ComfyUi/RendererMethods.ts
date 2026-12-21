@@ -131,9 +131,7 @@ function startInstall(stepper: InstallationStepper) {
     'NONE',
     'NVIDIA CU130',
     'NVIDIA CU132 Nightly',
-    'AMD GPUs (Windows and Linux) RDNA 3 (RX 7000 series)',
-    'AMD GPUs (Windows and Linux) RDNA 3.5 (Strix halo/Ryzen AI Max+ 365)',
-    'AMD GPUs (Windows and Linux) RDNA 4 (RX 9000 series)',
+    'AMD GPUs (Windows) ROCm 10.0',
     'AMD GPUs (Linux only) ROCm 7.2',
     'AMD GPUs (Linux only) ROCm 7.2 Nightly',
     'Mac Apple silicon',
@@ -163,19 +161,11 @@ function startInstall(stepper: InstallationStepper) {
           'https://download.pytorch.org/whl/nightly/rocm7.2'
         );
 
-      case 'AMD GPUs (Windows and Linux) RDNA 3 (RX 7000 series)':
+      case 'AMD GPUs (Windows) ROCm 10.0':
         return (
-          'pip install --pre torch torchvision torchaudio --index-url ' +
-          'https://rocm.nightlies.amd.com/v2/gfx110X-all/'
-        );
-      case 'AMD GPUs (Windows and Linux) RDNA 3.5 (Strix halo/Ryzen AI Max+ 365)':
-        return (
-          'pip install --pre torch torchvision torchaudio --index-url ' + 'https://rocm.nightlies.amd.com/v2/gfx1151/'
-        );
-      case 'AMD GPUs (Windows and Linux) RDNA 4 (RX 9000 series)':
-        return (
-          'pip install --pre torch torchvision torchaudio --index-url ' +
-          'https://rocm.nightlies.amd.com/v2/gfx120X-all/'
+          'pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ ' +
+          '"torch[device-all]==2.13.0+rocm10.0.0" "torchvision[device-all]==0.28.0+rocm10.0.0" ' +
+          '"torchaudio==2.11.0.2+rocm10.0.0"'
         );
 
       case 'Intel GPUs (Windows and Linux)':
