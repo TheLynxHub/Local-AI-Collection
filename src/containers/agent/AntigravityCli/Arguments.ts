@@ -92,16 +92,16 @@ const antigravityCliArguments: ArgumentsData = [
           },
           {
             name: '--effort <level>',
-            description: 'Reasoning effort for the current CLI session (low|medium|high|xhigh|max).',
+            description: 'Reasoning effort for the current CLI session (none|low|medium|high|xhigh|max).',
             type: 'DropDown',
-            values: ['low', 'medium', 'high', 'xhigh', 'max'],
+            values: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
             defaultValue: 'high',
           },
           {
             name: '--mode <mode>',
-            description: 'Set the agent execution mode for this session (accept-edits, plan).',
+            description: 'Set the agent execution mode for this session (accept-edits, auto, plan).',
             type: 'DropDown',
-            values: ['accept-edits', 'plan'],
+            values: ['accept-edits', 'auto', 'plan'],
           },
           {
             name: '--output-format <format>',
@@ -136,6 +136,39 @@ const antigravityCliArguments: ArgumentsData = [
             name: '--remote-control',
             description: 'Create a remote connection for the CLI session on startup.',
             type: 'CheckBox',
+          },
+          {
+            name: '--remote-agent',
+            description: 'Run this session conversations using remote agents.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--hub',
+            description: 'Serve the Web UI on a local port instead of the terminal UI.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--hub-port <port>',
+            description: 'Port for the Web UI in --hub mode (0 uses default 4400).',
+            type: 'Number',
+            defaultValue: 0,
+            numberMin: 0,
+            numberMax: 65535,
+          },
+          {
+            name: '--server',
+            description: 'Attach to a running shared CLI server (fail if none is running).',
+            type: 'CheckBox',
+          },
+          {
+            name: '--no-server',
+            description: 'Run with an embedded language server instead of attaching to or starting a shared server.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--settings <file_or_json>',
+            description: 'Session-only settings (never saved): JSON object of settings.json keys, inline or file path.',
+            type: 'File',
           },
           {
             name: '--add-dir <directory_path>',
