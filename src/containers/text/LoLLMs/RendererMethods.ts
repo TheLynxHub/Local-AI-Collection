@@ -4,34 +4,40 @@ import {
   CardRendererMethods,
   InstallationStepper,
 } from '../../../../../src/common/types/plugins/modules';
-import {isWin} from '../../../utils/crossUtils';
+import {getPythonCommandByOs} from '../../../utils/crossUtils';
 import {CardInfo, catchAddress} from '../../../utils/rendererUtils';
 
 const title = 'LoLLMs';
 const url = 'https://github.com/ParisNeo/lollms-webui';
 
 export function startInstall(stepper: InstallationStepper) {
-  stepper.initialSteps([title, 'Clone', 'Install', 'Requirements', 'Finish']);
+  const pipCommand = getPythonCommandByOs().pip;
+  stepper.initialSteps([title, 'Clone', 'Submodules', 'Requirements', 'Finish']);
   stepper.starterStep().then(({targetDirectory, chosen}) => {
     if (chosen === 'install') {
       stepper.nextStep().then(() => {
         stepper.cloneRepository(url).then(dir => {
           stepper.nextStep().then(() => {
             stepper.executeTerminalCommands('git submodule update --init --recursive', dir).then(() => {
-              stepper
-                .executeTerminalCommands([
-                  'pip install -r requirements.txt',
-                  'pip install -e .',
-                  `${dir}${isWin ? '\\' : '/'}lollms_core`,
-                ])
-                .then(() => {
-                  stepper.setInstalled(dir);
-                  stepper.showFinalStep(
-                    'success',
-                    `${title} installation complete!`,
-                    `All installation steps completed successfully. Your ${title} environment is now ready for use.`,
-                  );
-                });
+              stepper.nextStep().then(() => {
+                stepper
+                  .executeTerminalCommands(
+                    [
+                      `${pipCommand} install --upgrade pip`,
+                      `${pipCommand} install -r requirements.txt`,
+                      `${pipCommand} install -e lollms_core`,
+                    ],
+                    dir,
+                  )
+                  .then(() => {
+                    stepper.setInstalled(dir);
+                    stepper.showFinalStep(
+                      'success',
+                      `${title} installation complete!`,
+                      `All installation steps completed successfully. Your ${title} environment is now ready for use.`,
+                    );
+                  });
+              });
             });
           });
         });
