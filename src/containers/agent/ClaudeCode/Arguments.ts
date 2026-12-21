@@ -224,6 +224,23 @@ const claudeCodeArguments: ArgumentsData = [
             type: 'CheckBox',
             defaultValue: false,
           },
+          {
+            name: 'CLAUDE_CODE_FORWARD_SUBAGENT_TEXT',
+            description: 'Emit subagent text and thinking blocks in stream-json output.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'CLAUDE_CODE_SKIP_PROMPT_HISTORY',
+            description: 'Disable saving prompt history to disk.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'CLAUDE_CODE_DEBUG_LOGS_DIR',
+            description: 'Directory where Claude Code writes debug log files.',
+            type: 'Directory',
+          },
         ],
       },
     ],
@@ -324,6 +341,66 @@ const claudeCodeArguments: ArgumentsData = [
             type: 'Input',
           },
           {
+            name: '--name <name>',
+            description: 'Set a display name for the session shown in /resume and terminal title.',
+            type: 'Input',
+          },
+          {
+            name: '--agent <name>',
+            description: 'Specify an agent for the current session (overrides the agent setting).',
+            type: 'Input',
+          },
+          {
+            name: '--agents <json_or_file>',
+            description: 'Define custom subagents dynamically via JSON string or JSON file path.',
+            type: 'Input',
+          },
+          {
+            name: '--allow-account-switch',
+            description: 'Allow continuing a resumed session on your current sign-in in print mode.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--from-pr <pr>',
+            description: 'Open session picker filtered to sessions linked to a PR number or URL.',
+            type: 'Input',
+          },
+          {
+            name: '--ide',
+            description: 'Automatically connect to IDE on startup if one valid IDE is available.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--desktop',
+            description: 'Open the Claude Desktop app on the current directory and exit.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--cloud <task_or_id>',
+            description: 'Create a new cloud session or queue a message into an existing cloud session.',
+            type: 'Input',
+          },
+          {
+            name: '--environment <environment_id>',
+            description: 'Run a cloud session on the specified self-hosted environment ID (ccpool_...).',
+            type: 'Input',
+          },
+          {
+            name: '--teleport',
+            description: 'Resume a cloud session in your local terminal.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--remote-control',
+            description: 'Start an interactive session with Remote Control enabled.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--remote-control-session-name-prefix <prefix>',
+            description: 'Prefix for auto-generated Remote Control session names.',
+            type: 'Input',
+          },
+          {
             name: '--autocompact <window>',
             description: 'Set the auto-compact window for this session (e.g. auto, 500k).',
             type: 'Input',
@@ -346,6 +423,11 @@ const claudeCodeArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: '--no-session-persistence',
+            description: 'Disable saving session history to disk (print mode only).',
+            type: 'CheckBox',
+          },
+          {
             name: '--init',
             description: 'Run setup hooks with the init matcher before the session (print mode only).',
             type: 'CheckBox',
@@ -356,9 +438,19 @@ const claudeCodeArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: '--maintenance',
+            description: 'Run setup hooks with the maintenance matcher before the session (print mode only).',
+            type: 'CheckBox',
+          },
+          {
             name: '--bg',
             description: 'Start session as a background agent and return immediately.',
             type: 'CheckBox',
+          },
+          {
+            name: '--exec <command>',
+            description: 'Run a shell command as a PTY-backed background job (use with --bg).',
+            type: 'Input',
           },
           {
             name: '--bare',
@@ -371,9 +463,59 @@ const claudeCodeArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: '--restricted',
+            description: 'Restricted mode: removes WebFetch and built-in tools that run commands or code.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--disable-slash-commands',
+            description: 'Disable all skills and slash commands for this session.',
+            type: 'CheckBox',
+          },
+          {
             name: '--worktree <name>',
             description: 'Start Claude in an isolated git worktree at .claude/worktrees/<name>.',
             type: 'Input',
+          },
+          {
+            name: '--tmux',
+            description: 'Create a tmux session for the worktree (requires --worktree).',
+            type: 'CheckBox',
+          },
+          {
+            name: '--betas <headers>',
+            description: 'Beta headers to include in API requests in print mode (API key users only).',
+            type: 'Input',
+          },
+          {
+            name: '--json-schema <schema>',
+            description: 'Validate print-mode output against the provided JSON Schema.',
+            type: 'Input',
+          },
+          {
+            name: '--forward-subagent-text',
+            description: 'Emit subagent text and thinking blocks in stream-json output (print mode).',
+            type: 'CheckBox',
+          },
+          {
+            name: '--include-hook-events',
+            description: 'Include hook lifecycle events in stream-json output.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--include-partial-messages',
+            description: 'Include partial streaming events in stream-json output (print mode).',
+            type: 'CheckBox',
+          },
+          {
+            name: '--prompt-suggestions',
+            description: 'Emit predicted next user prompt suggestions in stream-json output.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--replay-user-messages',
+            description: 'Re-emit user messages from stdin to stdout in stream-json mode.',
+            type: 'CheckBox',
           },
         ],
       },
@@ -465,6 +607,18 @@ const claudeCodeArguments: ArgumentsData = [
             type: 'File',
           },
           {
+            name: '--exclude-dynamic-system-prompt-sections',
+            description: 'Move per-user context out of system prompt into first user message for cache reuse.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--system-prompt-snapshot <mode>',
+            description: 'Reuse recorded system prompt (on) or rebuild on every request (off).',
+            type: 'DropDown',
+            values: ['on', 'off'],
+            defaultValue: 'on',
+          },
+          {
             name: '--mcp-config <file>',
             description: 'Load MCP servers from JSON files or strings (space-separated).',
             type: 'File',
@@ -475,9 +629,24 @@ const claudeCodeArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
+            name: '--plugin-dir <path>',
+            description: 'Load a plugin from a directory or .zip archive for this session.',
+            type: 'Directory',
+          },
+          {
+            name: '--plugin-url <url>',
+            description: 'Fetch a plugin .zip archive from a URL for this session.',
+            type: 'Input',
+          },
+          {
             name: '--settings <file>',
             description: 'Path to a settings JSON file or inline JSON overriding settings.json.',
             type: 'File',
+          },
+          {
+            name: '--setting-sources <sources>',
+            description: 'Comma-separated list of setting sources to load (user, project, local).',
+            type: 'Input',
           },
         ],
       },
