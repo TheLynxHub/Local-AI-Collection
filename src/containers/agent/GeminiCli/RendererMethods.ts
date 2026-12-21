@@ -324,15 +324,18 @@ function startInstall(stepper: InstallationStepper) {
 
 function startUpdate(stepper: InstallationStepper) {
   stepper.initialSteps(['Update Gemini Cli', 'Complete Update']);
-  stepper.executeTerminalCommands('npm -g update @google/gemini-cli').then(() => {
-    const currentDate = new Date();
-    stepper.storage.set(UPDATE_TIME_KEY, currentDate.toLocaleString());
-    stepper.setUpdated();
-    stepper.showFinalStep(
-      'success',
-      'Gemini Cli Updated Successfully!',
-      `Gemini Cli has been updated to the latest version. You can now enjoy the new features and improvements.`,
-    );
+  stepper.ipc.invoke('is_gemini_npm_version_above_12').then((isAbove12: boolean) => {
+    const flags = isAbove12 ? ' --allow-remote=all --dangerously-allow-all-scripts' : '';
+    stepper.executeTerminalCommands(`npm i -g @google/gemini-cli@latest${flags}`).then(() => {
+      const currentDate = new Date();
+      stepper.storage.set(UPDATE_TIME_KEY, currentDate.toLocaleString());
+      stepper.setUpdated();
+      stepper.showFinalStep(
+        'success',
+        'Gemini Cli Updated Successfully!',
+        `Gemini Cli has been updated to the latest version. You can now enjoy the new features and improvements.`,
+      );
+    });
   });
 }
 
