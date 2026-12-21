@@ -110,6 +110,13 @@ const smartGalleryArguments: ArgumentsData = [
             numberMin: 0,
           },
           {
+            name: 'COMFYUI_MAX_UPLOAD_MB',
+            type: 'Number',
+            description: 'Maximum upload file size in MB allowed by the server (default: 2000)',
+            defaultValue: 2000,
+            numberMin: 1,
+          },
+          {
             name: 'MAX_PARALLEL_WORKERS',
             type: 'Number',
             description: 'Max CPU worker threads for indexing/thumbnails (leave empty to use all CPU cores)',
