@@ -31,28 +31,55 @@ export const LLAMA_PLATFORM_OPTIONS: LlamaPlatformOption[] = [
     pattern: /^(?!.*cudart).*bin-win-opencl-adreno-arm64\.zip$/i,
   },
   {label: 'Windows x64 (Vulkan)', key: 'win-vulkan-x64', pattern: /^(?!.*cudart).*bin-win-vulkan-x64\.zip$/i},
+  {label: 'Windows arm64 (Vulkan)', key: 'win-vulkan-arm64', pattern: /^(?!.*cudart).*bin-win-vulkan-arm64\.zip$/i},
   {label: 'Windows x64 (OpenVINO)', key: 'win-openvino-x64', pattern: /^(?!.*cudart).*bin-win-openvino.*-x64\.zip$/i},
   {label: 'Windows x64 (SYCL)', key: 'win-sycl-x64', pattern: /^(?!.*cudart).*bin-win-sycl-x64\.zip$/i},
   {label: 'Windows x64 (ROCm)', key: 'win-rocm-x64', pattern: /^(?!.*cudart).*bin-win-rocm.*-x64\.zip$/i},
 
   // macOS / iOS
   {label: 'macOS Apple Silicon (arm64)', key: 'macos-arm64', pattern: /bin-macos-arm64\.tar\.gz$/i},
-  {label: 'macOS Intel (x64)', key: 'macos-x64', pattern: /bin-macos-x64\.tar\.gz$/i},
+  {label: 'macOS Intel (x64, legacy)', key: 'macos-x64', pattern: /bin-macos-x64\.tar\.gz$/i},
   {label: 'iOS XCFramework', key: 'ios-xcframework', pattern: /xcframework\.zip$/i},
 
   // Linux
+  {
+    label: 'Ubuntu x64 (CUDA 12)',
+    key: 'ubuntu-cuda12-x64',
+    pattern: /^(?!.*cudart).*bin-ubuntu-cuda-12.*-x64\.tar\.gz$/i,
+  },
+  {
+    label: 'Ubuntu x64 (CUDA 13)',
+    key: 'ubuntu-cuda13-x64',
+    pattern: /^(?!.*cudart).*bin-ubuntu-cuda-13.*-x64\.tar\.gz$/i,
+  },
+  {
+    label: 'Ubuntu arm64 (CUDA 13)',
+    key: 'ubuntu-cuda13-arm64',
+    pattern: /^(?!.*cudart).*bin-ubuntu-cuda-13.*-arm64\.tar\.gz$/i,
+  },
   {label: 'Ubuntu x64 (CPU)', key: 'ubuntu-cpu-x64', pattern: /bin-ubuntu-x64\.tar\.gz$/i},
   {label: 'Ubuntu arm64 (CPU)', key: 'ubuntu-cpu-arm64', pattern: /bin-ubuntu-arm64\.tar\.gz$/i},
   {label: 'Ubuntu s390x (CPU)', key: 'ubuntu-cpu-s390x', pattern: /bin-ubuntu-s390x\.tar\.gz$/i},
+  {label: 'Ubuntu s390x (zDNN)', key: 'ubuntu-zdnn-s390x', pattern: /bin-ubuntu-zdnn-s390x\.tar\.gz$/i},
   {label: 'Ubuntu x64 (Vulkan)', key: 'ubuntu-vulkan-x64', pattern: /bin-ubuntu-vulkan-x64\.tar\.gz$/i},
   {label: 'Ubuntu arm64 (Vulkan)', key: 'ubuntu-vulkan-arm64', pattern: /bin-ubuntu-vulkan-arm64\.tar\.gz$/i},
   {label: 'Ubuntu x64 (ROCm)', key: 'ubuntu-rocm-x64', pattern: /bin-ubuntu-rocm.*-x64\.tar\.gz$/i},
   {label: 'Ubuntu x64 (OpenVINO)', key: 'ubuntu-openvino-x64', pattern: /bin-ubuntu-openvino.*-x64\.tar\.gz$/i},
   {label: 'Ubuntu x64 (SYCL FP32)', key: 'ubuntu-sycl-fp32-x64', pattern: /bin-ubuntu-sycl-fp32-x64\.tar\.gz$/i},
   {label: 'Ubuntu x64 (SYCL FP16)', key: 'ubuntu-sycl-fp16-x64', pattern: /bin-ubuntu-sycl-fp16-x64\.tar\.gz$/i},
+  {
+    label: 'Linux arm64 (Snapdragon)',
+    key: 'linux-arm64-snapdragon',
+    pattern: /bin-linux-arm64-snapdragon\.tar\.gz$/i,
+  },
 
   // Android
   {label: 'Android arm64 (CPU)', key: 'android-arm64', pattern: /bin-android-arm64\.tar\.gz$/i},
+  {
+    label: 'Android arm64 (Snapdragon)',
+    key: 'android-arm64-snapdragon',
+    pattern: /bin-android-arm64-snapdragon\.tar\.gz$/i,
+  },
 ];
 
 export function detectDefaultPlatformKey(): string {
@@ -126,6 +153,15 @@ export function findCudartAssetUrlForPlatform(assets: GitHubReleaseAsset[], plat
   }
   if (platformKey === 'win-cuda13-arm64') {
     return assets.find(a => /cudart-.*bin-win-cuda-13.*-arm64\.zip$/i.test(a.name))?.browser_download_url;
+  }
+  if (platformKey === 'ubuntu-cuda12-x64') {
+    return assets.find(a => /cudart-.*bin-ubuntu-cuda-12.*-x64\.tar\.gz$/i.test(a.name))?.browser_download_url;
+  }
+  if (platformKey === 'ubuntu-cuda13-x64') {
+    return assets.find(a => /cudart-.*bin-ubuntu-cuda-13.*-x64\.tar\.gz$/i.test(a.name))?.browser_download_url;
+  }
+  if (platformKey === 'ubuntu-cuda13-arm64') {
+    return assets.find(a => /cudart-.*bin-ubuntu-cuda-13.*-arm64\.tar\.gz$/i.test(a.name))?.browser_download_url;
   }
   return undefined;
 }
