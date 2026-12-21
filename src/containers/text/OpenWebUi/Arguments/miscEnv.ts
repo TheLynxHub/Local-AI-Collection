@@ -265,6 +265,12 @@ const miscEnv: DataSection = {
           defaultValue: 'sqlite:///${DATA_DIR}/webui.db',
         },
         {
+          name: 'DATABASE_MIGRATION_URL',
+          description:
+            'Optional direct database URL used only for Alembic migrations (bypasses connection poolers like PgBouncer).',
+          type: 'Input',
+        },
+        {
           name: 'DATABASE_SCHEMA',
           description: 'Specifies the database schema to connect to.',
           type: 'Input',
@@ -767,6 +773,21 @@ const miscEnv: DataSection = {
           description: 'Maximum character limit per individual user memory.',
           type: 'Input',
           defaultValue: 500,
+        },
+        {
+          name: 'MALLOC_RELEASE_THRESHOLD',
+          description:
+            'Linux glibc memory release threshold in bytes; blocks of this size or larger are returned to OS immediately (0 disables).',
+          type: 'Number',
+          defaultValue: 1048576,
+          numberMin: 0,
+        },
+        {
+          name: 'MALLOC_TRIM_INTERVAL',
+          description: 'Interval in seconds between periodic glibc malloc_trim calls on Linux (0 disables).',
+          type: 'Number',
+          defaultValue: 30,
+          numberMin: 0,
         },
       ],
     },

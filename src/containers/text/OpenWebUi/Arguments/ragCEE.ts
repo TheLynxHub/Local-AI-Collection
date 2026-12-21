@@ -76,6 +76,13 @@ const ragCEE: DataItem = {
       type: 'Input',
     },
     {
+      name: 'DOCLING_API_TIMEOUT',
+      description: 'Timeout in seconds for Docling document conversion and API requests (0 disables timeout).',
+      type: 'Number',
+      defaultValue: 300,
+      numberMin: 0,
+    },
+    {
       name: 'MINERU_API_TIMEOUT',
       description: 'Sets the timeout in seconds for MinerU API requests during document processing.',
       type: 'Input',

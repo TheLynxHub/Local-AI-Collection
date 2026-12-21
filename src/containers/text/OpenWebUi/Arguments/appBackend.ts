@@ -176,11 +176,6 @@ const appBackend: DataSection = {
           defaultValue: 10,
         },
         {
-          name: 'PENDING_USER_OVERLAY_CONTENT',
-          description: 'Sets a custom text content for the pending user overlay.',
-          type: 'Input',
-        },
-        {
           name: 'ENABLE_CHANNELS',
           description: 'Enables or disables channel support.',
           type: 'CheckBox',
@@ -336,9 +331,18 @@ const appBackend: DataSection = {
         },
         {
           name: 'CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS',
-          description: 'Maximum number of tool call iterations permitted in a single chat completion turn.',
-          type: 'Input',
-          defaultValue: 15,
+          description:
+            'Maximum number of tool call iterations permitted in a single chat completion turn (-1 for unlimited).',
+          type: 'Number',
+          defaultValue: 1024,
+          numberMin: -1,
+        },
+        {
+          name: 'MCP_INITIALIZE_TIMEOUT',
+          description: 'Timeout in seconds for initializing connections to MCP servers.',
+          type: 'Number',
+          defaultValue: 10,
+          numberMin: 1,
         },
         {
           name: 'ENABLE_RESPONSES_API_STATEFUL',
