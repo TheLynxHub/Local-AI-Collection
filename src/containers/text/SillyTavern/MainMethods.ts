@@ -9,8 +9,8 @@ import {ensureScriptExecutable, initBatchFile, isGitTypeInstalled, utilRunComman
 import {parseArgsToFiles, parseFilesToArgs} from './RendererMethods';
 
 const BAT_FILE_NAME = isWin ? 'lynx-user.bat' : 'lynx-user.sh';
-const CONFIG_FILE_NAME = 'config.yml';
-const DEFAULT_BATCH_DATA: string = isWin ? '@echo off\n\ncall start.bat' : '#!/bin/bash\n\nbash ./start.sh';
+const CONFIG_FILE_NAME = 'config.yaml';
+const DEFAULT_BATCH_DATA: string = isWin ? '@echo off\n\ncall Start.bat' : '#!/bin/bash\n\nbash ./start.sh';
 
 async function getRunCommands(dir?: string): Promise<string | string[]> {
   return await utilRunCommands(BAT_FILE_NAME, dir, DEFAULT_BATCH_DATA);

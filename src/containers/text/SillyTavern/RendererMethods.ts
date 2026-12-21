@@ -21,7 +21,7 @@ import {
 } from '../../../utils/rendererUtils';
 import sillyArguments from './Arguments';
 
-const shellCommand = isWin ? 'call start.bat' : 'bash ./start.sh';
+const shellCommand = isWin ? 'call Start.bat' : 'bash ./start.sh';
 const URL = 'https://github.com/SillyTavern/SillyTavern';
 
 /**
@@ -149,7 +149,7 @@ export function parseArgsToString(args: ChosenArgument[]): ParsedPreview {
   const {commands, configs} = parseArgsToFiles(args);
 
   const commandTitle = `Script File Preview (${isWin ? '.bat' : '.sh'})`;
-  const configTitle = 'Configuration File Preview (config.yml)';
+  const configTitle = 'Configuration File Preview (config.yaml)';
 
   if (isMultiFilePreviewSupported) {
     return [
@@ -275,7 +275,7 @@ export function parseStringToArgs(args: string): ChosenArgument[] {
 }
 
 function startInstall(stepper: InstallationStepper) {
-  GitInstaller('SillyTavern', URL, stepper, [isWin ? 'start.bat' : 'start.sh']);
+  GitInstaller('SillyTavern', URL, stepper, [isWin ? 'Start.bat' : 'start.sh']);
 }
 
 async function cardInfo(api: CardInfoApi, callback: CardInfoCallback) {
