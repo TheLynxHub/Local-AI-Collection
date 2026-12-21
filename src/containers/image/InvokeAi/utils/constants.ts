@@ -11,12 +11,16 @@ export const Invoke_Command_InstallUV = isWin
   ? 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"'
   : 'wget -qO- https://astral.sh/uv/install.sh | sh';
 
-// Torch backends by version - see https://invoke-ai.github.io/InvokeAI/installation/manual/
+// Torch backends by version - see https://invoke-ai.github.io/InvokeAI/start-here/manual/
 export const getTorchBackendForVersion = (version: string): {cuda: string; rocm: string} => {
   const [major, minor] = version.split('.').map(Number);
 
-  // v6.0 and later
-  if (major >= 6) {
+  // v7.0 and later
+  if (major >= 7) {
+    return {cuda: 'cu130', rocm: 'rocm7.2'};
+  }
+  // v6.x
+  if (major === 6) {
     return {cuda: 'cu128', rocm: 'rocm7.1'};
   }
   // v5.12 and later
@@ -37,17 +41,19 @@ export const getTorchBackendForVersion = (version: string): {cuda: string; rocm:
   }
 
   // Default to latest for unknown versions
-  return {cuda: 'cu128', rocm: 'rocm7.1'};
+  return {cuda: 'cu130', rocm: 'rocm7.2'};
 };
 
 export const Invoke_PyPI = {
   cuda: 'Windows or Linux with an Nvidia GPU',
-  rocm: 'Linux with an AMD GPU',
+  amdRocm10: 'Windows or Linux with an AMD GPU (ROCm 10.1)',
+  rocm: 'Linux with an AMD Vega / legacy GPU (ROCm 7.2)',
+  xpu: 'Windows or Linux with an Intel Arc GPU (XPU)',
   cpu: 'No GPU',
 };
 export const Invoke_PackageSpec = {
   invokeai: 'invokeai: Nvidia 30xx series GPU or newer, or do not have an Nvidia GPU',
-  invokeaiXformers: 'invokeai[xformers]:  Nvidia 20xx series GPU or older',
+  invokeaiXformers: 'invokeai[xformers]: Nvidia 16xx/20xx series GPU',
 };
 
 export const INVOKEAI_INSTALL_TIME_KEY = 'install-time-invokeai';
@@ -88,7 +94,14 @@ export const invokeGetInputFields = async (ipc: RendererIpcTypes): Promise<UserI
       label: 'Torch Backend',
       id: 'torch_backend',
       type: 'select',
-      selectOptions: [Invoke_PyPI.cuda, Invoke_PyPI.rocm, Invoke_PyPI.cpu, 'Others'],
+      selectOptions: [
+        Invoke_PyPI.cuda,
+        Invoke_PyPI.amdRocm10,
+        Invoke_PyPI.rocm,
+        Invoke_PyPI.xpu,
+        Invoke_PyPI.cpu,
+        'Others',
+      ],
 
       defaultValue: Invoke_PyPI.cuda,
       isRequired: true,
@@ -130,11 +143,17 @@ export const invokeGetInputResults = (items: UserInputResult[]) => {
     const backends = getTorchBackendForVersion(version);
 
     switch (torchBackendChoice) {
+      case Invoke_PyPI.amdRocm10:
+        torchBackendResult = 'rocm10.1';
+        break;
       case Invoke_PyPI.rocm:
         torchBackendResult = backends.rocm;
         break;
       case Invoke_PyPI.cuda:
         torchBackendResult = backends.cuda;
+        break;
+      case Invoke_PyPI.xpu:
+        torchBackendResult = 'xpu';
         break;
       case Invoke_PyPI.cpu:
         torchBackendResult = 'cpu';
@@ -153,9 +172,25 @@ export const invokeGetInputResults = (items: UserInputResult[]) => {
 
 export const invokeGetInstallCommand = (items: UserInputResult[]) => {
   const {version, torchBackendResult, packageSpecResult} = invokeGetInputResults(items);
+  const major = Number(version.split('.')[0]);
+
+  if (torchBackendResult === 'rocm10.1') {
+    return (
+      `uv pip install "invokeai==${version}" ` +
+      '"torch[device-all]==2.13.0+rocm10.1.0" "torchvision[device-all]==0.28.0+rocm10.1.0" ' +
+      '--index https://stable.repo.amd.com/rocm/whl-next/ --index-strategy unsafe-best-match ' +
+      '--python 3.12 --python-preference only-managed --force-reinstall'
+    );
+  }
+
+  let resolvedSpec = packageSpecResult;
+  if (major >= 7 && torchBackendResult === 'cu130') {
+    resolvedSpec = packageSpecResult === 'invokeai[xformers]' ? 'invokeai[cuda,xformers]' : 'invokeai[cuda]';
+  }
+
   const torchBackend = torchBackendResult ? ` --torch-backend=${torchBackendResult}` : '';
   return (
-    `uv pip install ${packageSpecResult}==${version} --python 3.12 ` +
+    `uv pip install "${resolvedSpec}==${version}" --python 3.12 ` +
     `--python-preference only-managed${torchBackend} --force-reinstall`
   );
 };

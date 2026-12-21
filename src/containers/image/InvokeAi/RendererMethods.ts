@@ -134,10 +134,10 @@ function startUpdate(stepper: InstallationStepper, dir?: string) {
   stepper.initialSteps(['Updating', 'Done']);
 
   stepper
-    .executeTerminalCommands(`${isWin ? '&' : '.'} "${pythonPath}" -m pip install --upgrade "invokeai"`, dir)
+    .executeTerminalCommands(`${isWin ? '& ' : ''}"${pythonPath}" -m pip install --upgrade "invokeai"`, dir)
     .then(() => {
       const currentDate = new Date();
-      stepper.storage.set(INVOKEAI_UPDATE_TIME_KEY, currentDate);
+      stepper.storage.set(INVOKEAI_UPDATE_TIME_KEY, currentDate.toLocaleString());
 
       stepper.setUpdated();
       stepper.showFinalStep(
