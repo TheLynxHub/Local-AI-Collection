@@ -45,6 +45,7 @@ const nodes: DataItem = {
     {
       name: 'N8N_PYTHON_ENABLED',
       type: 'CheckBox',
+      defaultValue: true,
       description: 'Whether to enable Python execution on the Code node.',
     },
     {
@@ -85,6 +86,27 @@ const nodes: DataItem = {
         'Specify which nodes not to load. For example, to block nodes that can be a security risk if users aren\'t trustworthy: NODES_EXCLUDE: "["n8n-nodes-base.executeCommand", "@n8n/n8n-nodes-langchain.lmChatDeepSeek"]". To enable all nodes, specify NODES_EXCLUDE: "[]".',
     },
     {name: 'NODES_INCLUDE', type: 'Input', description: 'Specify which nodes to load.'},
+    {
+      name: 'N8N_OVERRIDE_SOFT_EXCLUDE',
+      type: 'Input',
+      defaultValue: '[]',
+      description:
+        'JSON array of node types to keep available when a hardening rule disables or blocks them (e.g. `["n8n-nodes-base.git"]`).',
+    },
+    {
+      name: 'NODES_MERGE_SQL_SANDBOX_MEMORY_LIMIT_MB',
+      type: 'Number',
+      defaultValue: 64,
+      numberMin: 1,
+      description: "Memory limit in MB for the Merge node's SQL sandbox.",
+    },
+    {
+      name: 'N8N_DEPRECATED_NODES_BLOCK',
+      type: 'CheckBox',
+      defaultValue: true,
+      description:
+        'Refuse saving or importing workflows that add or modify deprecated nodes. Set to `false` to allow importing older backups.',
+    },
   ],
 };
 

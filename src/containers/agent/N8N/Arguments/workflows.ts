@@ -39,6 +39,34 @@ const workflows: DataSection = {
           defaultValue: 'My workflow',
           description: 'The default name used for new workflows.',
         },
+        {
+          name: 'N8N_WORKFLOW_INDEX_BATCH_SIZE',
+          type: 'Number',
+          defaultValue: 10,
+          numberMin: 1,
+          description: 'Number of workflows to process per batch during dependency indexing on startup.',
+        },
+        {
+          name: 'N8N_CALLABLE_WORKFLOW_MAX_CONCURRENT_RUNS',
+          type: 'Number',
+          defaultValue: 20,
+          numberMin: -1,
+          description:
+            'Maximum concurrent workflow executions triggered by custom MCP server tools per main process (-1 removes limit).',
+        },
+        {
+          name: 'N8N_WORKFLOWS_AUTOSAVE_DISABLED',
+          type: 'CheckBox',
+          defaultValue: false,
+          description: 'Whether to disable automatic workflow saving in the editor.',
+        },
+        {
+          name: 'N8N_WORKFLOWS_ALLOW_CUSTOM_IDS',
+          type: 'CheckBox',
+          defaultValue: false,
+          description:
+            'Allow caller-supplied workflow IDs when creating workflows via the internal REST API instead of generated IDs.',
+        },
       ],
     },
     {

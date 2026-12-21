@@ -46,7 +46,7 @@ const security: DataItem = {
     {
       name: 'N8N_BLOCK_FILE_PATTERNS',
       type: 'Input',
-      defaultValue: '^(.*/)*\\.git(/.*)*$',
+      defaultValue: '(?:^|/)\\.git(?:/|$)',
       description:
         'Regex patterns for files and folders that ReadWriteFile and ReadBinaryFiles nodes cannot access. Separate multiple patterns with semicolons.',
     },
@@ -72,9 +72,9 @@ const security: DataItem = {
     },
     {
       name: 'N8N_CONTENT_SECURITY_POLICY_REPORT_ONLY',
-      type: 'CheckBox',
-      defaultValue: false,
-      description: 'Whether to set the Content-Security-Policy-Report-Only header instead of Content-Security-Policy.',
+      type: 'Input',
+      description:
+        'Policy served as Content-Security-Policy-Report-Only header (policy string, JSON object, or `default`). Reports violations without blocking.',
     },
     {
       name: 'N8N_CROSS_ORIGIN_OPENER_POLICY',
@@ -125,6 +125,57 @@ const security: DataItem = {
       defaultValue: 'all',
       description:
         'Which AWS system-credential sources resolve via the AWS SDK. Accepts `all`, `none`, or a comma-separated subset.',
+    },
+    {
+      name: 'N8N_AZURE_STORAGE_CUSTOM_ENDPOINTS_ENABLED',
+      type: 'CheckBox',
+      defaultValue: false,
+      description: 'Allow Azure Storage Shared Key credentials to target custom or private endpoints.',
+    },
+    {
+      name: 'N8N_POSTMESSAGE_ALLOWED_ORIGINS',
+      type: 'Input',
+      description:
+        'Comma-separated list of origins allowed to exchange postMessage commands with the embedded editor iframe.',
+    },
+    {
+      name: 'N8N_SSRF_PROTECTION_ENABLED',
+      type: 'CheckBox',
+      defaultValue: false,
+      description:
+        'Enable SSRF protection to block outbound requests triggered by untrusted URLs from reaching private or internal addresses.',
+    },
+    {
+      name: 'N8N_SSRF_BLOCKED_IP_RANGES',
+      type: 'Input',
+      defaultValue: 'default',
+      description:
+        'Comma-separated CIDR IP ranges blocked by SSRF protection (`default` expands to built-in private, loopback, and metadata ranges).',
+    },
+    {
+      name: 'N8N_SSRF_ALLOWED_IP_RANGES',
+      type: 'Input',
+      description:
+        'Comma-separated CIDR IP ranges explicitly allowed by SSRF protection (overrides blocked IP ranges).',
+    },
+    {
+      name: 'N8N_SSRF_ALLOWED_HOSTNAMES',
+      type: 'Input',
+      description:
+        'Comma-separated hostnames (supports leading wildcard `*.internal.example.com`) allowed by SSRF protection.',
+    },
+    {
+      name: 'N8N_SSRF_BLOCKED_HOSTNAMES',
+      type: 'Input',
+      description:
+        'Comma-separated hostnames (supports leading wildcard `*.example.com`) denied by SSRF protection before DNS resolution.',
+    },
+    {
+      name: 'N8N_SSRF_DNS_CACHE_MAX_SIZE',
+      type: 'Number',
+      defaultValue: 1048576,
+      numberMin: 1024,
+      description: 'Maximum size in bytes of the internal DNS cache used by SSRF protection (default: 1 MB).',
     },
     {
       name: 'N8N_SECURITY_AUDIT_DAYS_ABANDONED_WORKFLOW',
