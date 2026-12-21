@@ -15,6 +15,7 @@ import claudeCodeArguments from './Arguments';
 
 const INSTALL_TIME_KEY = 'install-time-claudeCode';
 const UPDATE_TIME_KEY = 'update-time-claudeCode';
+const UPDATE_AVAILABLE_KEY = 'update-available-version-claudeCode';
 
 function checkEnvLine(line: string): 'set' | 'export' | 'var' | undefined {
   if (isWin && line.startsWith('set ')) return 'set';
@@ -337,10 +338,7 @@ function startInstall(stepper: InstallationStepper) {
 
 function startUpdate(stepper: InstallationStepper) {
   stepper.initialSteps(['Update Claude Code', 'Complete Update']);
-  const installCommand = isWin
-    ? 'irm https://claude.ai/install.ps1 | iex'
-    : 'curl -fsSL https://claude.ai/install.sh | bash';
-  stepper.executeTerminalCommands(installCommand).then(() => {
+  stepper.executeTerminalCommands('claude update').then(() => {
     const currentDate = new Date();
     stepper.storage.set(UPDATE_TIME_KEY, currentDate.toLocaleString());
     stepper.setUpdated();
@@ -363,6 +361,7 @@ async function cardInfo(api: CardInfoApi, callback: CardInfoCallback) {
           {label: 'Install Date', result: 'loading'},
           {label: 'Update Date', result: 'loading'},
           {label: 'Current Version', result: 'loading'},
+          {label: 'Latest Version', result: 'loading'},
         ],
       },
     ],
@@ -377,6 +376,9 @@ async function cardInfo(api: CardInfoApi, callback: CardInfoCallback) {
   });
   api.ipc.invoke('current_claude_code_version').then(result => {
     descManager.updateItem(0, 2, result);
+  });
+  api.storage.get(UPDATE_AVAILABLE_KEY).then(result => {
+    descManager.updateItem(0, 3, result);
   });
 }
 

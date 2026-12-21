@@ -101,8 +101,36 @@ async function readArgs(configDir?: string) {
   return parseFilesToArgs(scriptData, settingsContent);
 }
 
+async function fetchLatestClaudeCodeVersion(): Promise<string | undefined> {
+  try {
+    const res = await fetch('https://downloads.claude.ai/claude-code-releases/latest');
+    if (!res.ok) return undefined;
+    const version = (await res.text()).trim();
+    return version || undefined;
+  } catch (e) {
+    console.error('Failed to fetch Claude Code latest version:', e);
+    return undefined;
+  }
+}
+
 async function updateAvailable(utils: MainModuleUtils): Promise<boolean> {
-  void utils;
+  try {
+    const currentRaw = await getClaudeCodeVersion();
+    const latestVersion = await fetchLatestClaudeCodeVersion();
+    if (latestVersion) {
+      utils.storage.set('update-available-version-claudeCode', latestVersion);
+    }
+    if (currentRaw && latestVersion && currentRaw !== 'unknown') {
+      const match = currentRaw.match(/\d+\.\d+\.\d+/);
+      const currentVersion = match ? match[0] : currentRaw;
+      if (currentVersion !== latestVersion) {
+        return true;
+      }
+    }
+  } catch (e) {
+    console.error('Error checking update for Claude Code:', e);
+  }
+
   return false;
 }
 
