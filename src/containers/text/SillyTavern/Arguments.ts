@@ -118,7 +118,14 @@ const sillyArguments: ArgumentsData = [
             name: 'whitelistImportDomains',
             description: 'List of trusted domains for importing web-hosted character cards and assets',
             type: 'Input',
-            defaultValue: '["localhost", "cdn.discordapp.com", "files.catbox.moe", "raw.githubusercontent.com"]',
+            defaultValue: '["cdn.discordapp.com", "files.catbox.moe", "raw.githubusercontent.com"]',
+          },
+          {
+            name: 'uploads.maxFileSizeMb',
+            description: 'Maximum size in MB of a single uploaded file (0 for no limit)',
+            type: 'Number',
+            defaultValue: 500,
+            numberMin: 0,
           },
         ],
       },
@@ -268,16 +275,31 @@ const sillyArguments: ArgumentsData = [
             type: 'CheckBox',
             defaultValue: false,
           },
+          {
+            name: 'forwardedHeaders.requireTrustedProxy',
+            description: 'Only read forwarded IP headers from requests sent by a trusted proxy',
+            type: 'CheckBox',
+            defaultValue: true,
+          },
+          {
+            name: 'forwardedHeaders.trustedProxies',
+            description: 'List of trusted reverse proxy IPs or CIDRs for forwarded headers',
+            type: 'Input',
+            defaultValue: '["::1", "127.0.0.1"]',
+          },
         ],
       },
       {
         section: 'Security Configuration - Private Address Whitelisting',
         items: [
           {
-            name: 'privateAddressWhitelist.enabled',
-            description: 'Enable private address whitelisting to block requests to private IP ranges',
-            type: 'CheckBox',
-            defaultValue: false,
+            name: 'privateAddressWhitelist.mode',
+            description:
+              'Private address filter mode: auto (on when listen or multi-user is enabled),' +
+              ' true (always on), or false (off)',
+            type: 'DropDown',
+            defaultValue: 'auto',
+            values: ['auto', 'true', 'false'],
           },
           {
             name: 'privateAddressWhitelist.allowUnresolvedHosts',
@@ -872,6 +894,12 @@ const sillyArguments: ArgumentsData = [
             type: 'DropDown',
             defaultValue: 'default',
             values: ['default', 'more', 'less', 'prefer_more', 'prefer_less'],
+          },
+          {
+            name: 'nanogpt.useDirectApi',
+            description: 'Use the direct NanoGPT API host for larger requests and longer inference (IPv4 only)',
+            type: 'CheckBox',
+            defaultValue: false,
           },
         ],
       },
