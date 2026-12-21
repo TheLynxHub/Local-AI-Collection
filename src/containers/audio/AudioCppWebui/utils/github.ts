@@ -11,16 +11,17 @@ export const AUDIOCPP_VERSION_KEY = 'version-audioCppWebui';
 
 export type AudioCppPlatformOption = {
   label: string;
-  key: 'cuda' | 'cpu' | 'git';
+  key: 'cuda' | 'vulkan' | 'cpu' | 'git';
 };
 
 export const AUDIOCPP_PLATFORM_OPTIONS: AudioCppPlatformOption[] = [
   {label: 'Windows Portable (CUDA GPU - Recommended)', key: 'cuda'},
+  {label: 'Windows Portable (Vulkan GPU)', key: 'vulkan'},
   {label: 'Windows Portable (CPU)', key: 'cpu'},
   {label: 'Git Clone (Source Repository)', key: 'git'},
 ];
 
-export function detectDefaultPlatform(): 'cuda' | 'cpu' | 'git' {
+export function detectDefaultPlatform(): 'cuda' | 'vulkan' | 'cpu' | 'git' {
   if (isWin) return 'cuda';
   if (isMac || isLinux) return 'git';
   return 'cpu';
@@ -58,12 +59,22 @@ export function findAppAsset(assets: GitHubReleaseAsset[]): GitHubReleaseAsset |
   return assets.find(a => a.name.toLowerCase().includes('app') && a.name.endsWith('.zip'));
 }
 
-export function findCoreAsset(assets: GitHubReleaseAsset[], backend: 'cuda' | 'cpu'): GitHubReleaseAsset | undefined {
+export function findCoreAsset(
+  assets: GitHubReleaseAsset[],
+  backend: 'cuda' | 'vulkan' | 'cpu',
+): GitHubReleaseAsset | undefined {
   if (backend === 'cuda') {
     return assets.find(
       a =>
         a.name.toLowerCase().includes('core-cuda') ||
         (a.name.toLowerCase().includes('cuda') && a.name.endsWith('.zip')),
+    );
+  }
+  if (backend === 'vulkan') {
+    return assets.find(
+      a =>
+        a.name.toLowerCase().includes('core-vulkan') ||
+        (a.name.toLowerCase().includes('vulkan') && a.name.endsWith('.zip')),
     );
   }
   return assets.find(

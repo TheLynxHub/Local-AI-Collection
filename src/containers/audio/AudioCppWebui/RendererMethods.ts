@@ -306,7 +306,10 @@ function startInstall(stepper: InstallationStepper) {
                       }
 
                       const appAsset = findAppAsset(chosenRelease.assets);
-                      const platformKey = selectedPlatformOption.key === 'cpu' ? 'cpu' : 'cuda';
+                      const platformKey: 'cuda' | 'vulkan' | 'cpu' =
+                        selectedPlatformOption.key === 'cpu' || selectedPlatformOption.key === 'vulkan'
+                          ? selectedPlatformOption.key
+                          : 'cuda';
                       const coreAsset = findCoreAsset(chosenRelease.assets, platformKey);
 
                       if (!appAsset || !coreAsset) {
@@ -491,9 +494,10 @@ function startUpdate(stepper: InstallationStepper, dir?: string) {
     }
 
     stepper.storage
-      .get<'cuda' | 'cpu' | 'git'>(AUDIOCPP_PLATFORM_KEY)
+      .get<'cuda' | 'vulkan' | 'cpu' | 'git'>(AUDIOCPP_PLATFORM_KEY)
       .then(savedPlatform => {
-        const platformKey = savedPlatform === 'cpu' ? 'cpu' : 'cuda';
+        const platformKey: 'cuda' | 'vulkan' | 'cpu' =
+          savedPlatform === 'cpu' || savedPlatform === 'vulkan' ? savedPlatform : 'cuda';
 
         stepper.ipc
           .invoke('fetch_audiocpp_releases')
