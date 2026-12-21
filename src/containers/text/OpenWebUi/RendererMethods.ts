@@ -7,7 +7,7 @@ import {
   DataSection,
   InstallationStepper,
 } from '../../../../../src/common/types/plugins/modules';
-import {DescriptionManager, isWin, parseCustomArg} from '../../../utils/crossUtils';
+import {DescriptionManager, getPythonCommandByOs, isWin, parseCustomArg} from '../../../utils/crossUtils';
 import {getArgumentType, isValidArg, removeEscapes, replaceAddress} from '../../../utils/rendererUtils';
 import openArguments from './Arguments';
 
@@ -126,6 +126,7 @@ export function parseStringToArgs(args: string): ChosenArgument[] {
 }
 
 function startInstall(stepper: InstallationStepper) {
+  const pipCommand = getPythonCommandByOs().pip;
   stepper.initialSteps(['Getting Started', 'Detect Existing', 'Install Open WebUI', 'All Done!']);
   stepper.starterStep({disableSelectDir: true}).then(() => {
     stepper.nextStep().then(() => {
@@ -138,7 +139,7 @@ function startInstall(stepper: InstallationStepper) {
           stepper.showFinalStep('success', "You're All Set!", "Open WebUI is already installed. You're good to go!");
         } else {
           stepper.nextStep().then(() => {
-            stepper.executeTerminalCommands('pip install open-webui').then(() => {
+            stepper.executeTerminalCommands(`${pipCommand} install open-webui`).then(() => {
               stepper.setInstalled();
               const currentDate = new Date();
               stepper.storage.set(INSTALL_TIME_KEY, currentDate.toLocaleString());
@@ -156,8 +157,9 @@ function startInstall(stepper: InstallationStepper) {
 }
 
 function startUpdate(stepper: InstallationStepper) {
+  const pipCommand = getPythonCommandByOs().pip;
   stepper.initialSteps(['Update Open WebUI', 'Complete Update']);
-  stepper.executeTerminalCommands('pip install --upgrade open-webui').then(() => {
+  stepper.executeTerminalCommands(`${pipCommand} install --upgrade open-webui`).then(() => {
     const currentDate = new Date();
     stepper.storage.set(UPDATE_TIME_KEY, currentDate.toLocaleString());
     stepper.setUpdated();
