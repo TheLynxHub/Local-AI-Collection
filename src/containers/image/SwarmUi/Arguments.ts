@@ -30,7 +30,7 @@ const mcMonkeyArguments: ArgumentsData = [
           'Can be `development` or `production` to set what ASP.NET Web Environment to use. `Development`' +
           ' gives detailed debug logs and errors, while `Production` is optimized for normal usage.',
         type: 'DropDown',
-        defaultValue: 'Production',
+        defaultValue: 'production',
         values: ['development', 'production'],
       },
       {
@@ -53,7 +53,7 @@ const mcMonkeyArguments: ArgumentsData = [
           'Sets the minimum log level for ASP.NET web logger, as any of: `Trace`, `Debug`, `Information`,' +
           " `Warning`, `Error`, `Critical`, `None`. Note 'information' here spams debug output.",
         type: 'DropDown',
-        defaultValue: 'warning',
+        defaultValue: 'Warning',
         values: ['Trace', 'Debug', 'Information', 'Warning', 'Error', 'Critical', 'None'],
       },
       {
@@ -80,33 +80,33 @@ const mcMonkeyArguments: ArgumentsData = [
         type: 'CheckBox',
       },
       {
-        name: '--ngrok-path',
+        name: '--ngrok_path',
         description:
           'If specified, will be used as the path to an `ngrok` executable, and will automatically ' +
           'load and configure ngrok when launching, to share your UI instance on a publicly accessible URL.',
         type: 'File',
       },
       {
-        name: '--cloudflared-path',
+        name: '--cloudflared_path',
         description:
           'If specified, will be used as the path to an `cloudflared` executable, and will automatically' +
           ' load and configure TryCloudflare when launching, to share your UI instance on a publicly accessible URL.',
         type: 'File',
       },
       {
-        name: '--proxy-region',
+        name: '--proxy_region',
         description: 'If specified, sets the proxy (ngrok/cloudflared) region. If unspecified, defaults to closest.',
         type: 'Input',
       },
       {
-        name: '--proxy-added-args',
+        name: '--proxy_added_args',
         description:
           'If specified, adds additional args to the proxy launch. Use a `.` as the first symbol (parser hackaround).' +
-          ' For example, `--proxy-added-args ".--my-arg --arg -argy arg"`',
+          ' For example, `--proxy_added_args ".--my-arg --arg -argy arg"`',
         type: 'Input',
       },
       {
-        name: '--ngrok-basic-auth',
+        name: '--ngrok_basic_auth',
         description: 'If specified, sets an ngrok basic-auth requirement to access.',
         type: 'Input',
       },
