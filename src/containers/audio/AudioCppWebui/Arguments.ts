@@ -55,6 +55,37 @@ const audioCppArguments: ArgumentsData = [
             type: 'CheckBox',
             defaultValue: true,
           },
+          {
+            name: 'AUDIOCPP_SERVER',
+            description: 'Connect to an already-running audiocpp_server URL instead of spawning one automatically.',
+            type: 'Input',
+          },
+          {
+            name: 'AUDIOCPP_DISABLE_REALTIME',
+            description: 'Disable starting the realtime voice backend server.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'AUDIOCPP_REALTIME_PORT',
+            description: 'Port for the realtime voice backend server. Default: 8765.',
+            type: 'Number',
+            defaultValue: 8765,
+            numberMin: 1,
+            numberMax: 65535,
+          },
+          {
+            name: 'AUDIOCPP_WEBUI_LEGACY',
+            description: 'Force the legacy Gradio WebUI layout.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
+            name: 'AUDIOCPP_SERVER_DEBUG',
+            description: 'Enable verbose server debug logging for diagnosing inference issues.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
         ],
       },
     ],
@@ -67,10 +98,10 @@ const audioCppArguments: ArgumentsData = [
         items: [
           {
             name: 'AUDIOCPP_BACKEND',
-            description: 'Inference backend. Auto chooses GPU if NVIDIA driver/build available, else CPU.',
+            description: 'Inference backend. Auto selects CUDA, Vulkan, or CPU based on available hardware.',
             type: 'DropDown',
             defaultValue: 'auto',
-            values: ['auto', 'gpu', 'cpu'],
+            values: ['auto', 'gpu', 'cuda', 'vulkan', 'cpu', 'metal'],
           },
           {
             name: 'AUDIOCPP_DEVICE',
@@ -91,6 +122,26 @@ const audioCppArguments: ArgumentsData = [
             type: 'Number',
             defaultValue: 300,
             numberMin: 10,
+          },
+          {
+            name: 'AUDIOCPP_MODELS_ROOT',
+            description: 'Directory for installing and storing model files (default: <bundle>/models).',
+            type: 'Directory',
+          },
+          {
+            name: 'AUDIOCPP_MODEL_SEARCH_ROOTS',
+            description: 'Additional search directories for existing models (path-separator delimited).',
+            type: 'Input',
+          },
+          {
+            name: 'AUDIOCPP_PYTHON',
+            description: 'Path to custom Python executable used for model install and conversion jobs.',
+            type: 'File',
+          },
+          {
+            name: 'HF_TOKEN',
+            description: 'HuggingFace access token for downloading gated audio models.',
+            type: 'Input',
           },
         ],
       },
