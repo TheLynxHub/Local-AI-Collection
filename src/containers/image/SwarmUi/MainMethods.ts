@@ -1,13 +1,12 @@
 import {CardMainMethodsInitial, ChosenArgument} from '../../../../../src/common/types/plugins/modules';
 import {SWARM_ID} from '../../../constants';
-import {isWin} from '../../../utils/crossUtils';
+import {isMac, isWin} from '../../../utils/crossUtils';
 import {isGitTypeInstalled, utilReadArgs, utilRunCommands, utilSaveArgs} from '../../../utils/mainUtils';
 import {parseArgsToString, parseStringToArgs} from './RendererMethods';
 
+const LAUNCH_FILE = isWin ? 'launch-windows.bat' : isMac ? 'launch-macos.sh' : 'launch-linux.sh';
 const BAT_FILE_NAME = isWin ? 'lynx-user.bat' : 'lynx-user.sh';
-const DEFAULT_BATCH_DATA: string = isWin
-  ? '@echo off\n\ncall launch-windows.bat'
-  : '#!/bin/bash\n\nbash ./launch-linux.sh';
+const DEFAULT_BATCH_DATA: string = isWin ? `@echo off\n\ncall ${LAUNCH_FILE}` : `#!/bin/bash\n\nbash ./${LAUNCH_FILE}`;
 
 export async function getRunCommands(dir?: string): Promise<string | string[]> {
   return await utilRunCommands(BAT_FILE_NAME, dir, DEFAULT_BATCH_DATA);
@@ -28,10 +27,7 @@ const McMonkey_MM: CardMainMethodsInitial = utils => {
     getRunCommands: () => getRunCommands(installDir),
     readArgs: () => readArgs(installDir),
     saveArgs: args => saveArgs(args, installDir),
-    isInstalled: () =>
-      isGitTypeInstalled(installDir, 'https://github.com/mcmonkeyprojects/SwarmUI', [
-        isWin ? 'launch-windows.bat' : 'launch-linux.sh',
-      ]),
+    isInstalled: () => isGitTypeInstalled(installDir, 'https://github.com/mcmonkeyprojects/SwarmUI', [LAUNCH_FILE]),
   };
 };
 

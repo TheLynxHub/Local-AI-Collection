@@ -9,11 +9,12 @@ import {
   ExtensionData,
   InstallationStepper,
 } from '../../../../../src/common/types/plugins/modules';
-import {isWin, parseCustomArg} from '../../../utils/crossUtils';
+import {isMac, isWin, parseCustomArg} from '../../../utils/crossUtils';
 import {CardInfo, catchAddress, getArgumentType, GitInstaller, isValidArg} from '../../../utils/rendererUtils';
 import mcMonkeyArguments from './Arguments';
 
-const shellCommand = isWin ? 'call launch-windows.bat' : 'bash ./launch-linux.sh';
+const launchFile = isWin ? 'launch-windows.bat' : isMac ? 'launch-macos.sh' : 'launch-linux.sh';
+const shellCommand = isWin ? `call ${launchFile}` : `bash ./${launchFile}`;
 const URL = 'https://github.com/mcmonkeyprojects/SwarmUI';
 
 export function parseArgsToString(args: ChosenArgument[]): string {
@@ -120,7 +121,7 @@ async function fetchExtensionList(): Promise<ExtensionData[]> {
 }
 
 function startInstall(stepper: InstallationStepper) {
-  GitInstaller('SwarmUI', URL, stepper, [isWin ? 'launch-windows.bat' : 'launch-linux.sh']);
+  GitInstaller('SwarmUI', URL, stepper, [launchFile]);
 }
 
 async function cardInfo(api: CardInfoApi, callback: CardInfoCallback) {
