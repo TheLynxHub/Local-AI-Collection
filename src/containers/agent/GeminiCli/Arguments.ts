@@ -79,6 +79,23 @@ const geminiCliArguments: ArgumentsData = [
             type: 'Input',
           },
           {
+            name: 'GEMINI_SANDBOX_IMAGE',
+            description: 'Custom container image URI for sandbox execution.',
+            type: 'Input',
+          },
+          {
+            name: 'GEMINI_API_HEADERS_TIMEOUT_MS',
+            description: 'Override the default 60s API headers timeout in milliseconds.',
+            type: 'Number',
+            numberMin: 1,
+          },
+          {
+            name: 'GEMINI_CLI_TRUST_WORKSPACE',
+            description: 'Automatically trust the current workspace for the session.',
+            type: 'CheckBox',
+            defaultValue: false,
+          },
+          {
             name: 'BUILD_SANDBOX',
             description: 'Automatically build custom sandbox image from .gemini/sandbox.Dockerfile.',
             type: 'CheckBox',
@@ -186,8 +203,13 @@ const geminiCliArguments: ArgumentsData = [
             type: 'Input',
           },
           {
+            name: '--list-models',
+            description: 'List available Gemini models and exit.',
+            type: 'CheckBox',
+          },
+          {
             name: '--prompt <your_prompt>',
-            description: 'Pass a prompt directly to the command for non-interactive mode.',
+            description: 'Pass a prompt directly to the command for non-interactive (headless) mode.',
             type: 'Input',
           },
           {
@@ -199,23 +221,58 @@ const geminiCliArguments: ArgumentsData = [
             name: '--output-format <format>',
             description: 'Specifies the format of the CLI output for non-interactive mode.',
             type: 'DropDown',
-            values: ['text', 'json'],
+            values: ['text', 'json', 'stream-json'],
             defaultValue: 'text',
-          },
-          {
-            name: '--all-files',
-            description: 'Recursively includes all files within the current directory as context.',
-            type: 'CheckBox',
           },
           {
             name: '--include-directories <dir1,dir2,...>',
             description: 'Includes additional directories in the workspace for multi-directory support.',
             type: 'Directory',
           },
+          {
+            name: '--worktree <name>',
+            description: 'Start Gemini in a new git worktree (requires experimental.worktrees enabled).',
+            type: 'Input',
+          },
+          {
+            name: '--acp',
+            description: 'Starts the agent in Agent Client Protocol (ACP) mode.',
+            type: 'CheckBox',
+          },
         ],
       },
       {
-        section: 'Tool & Sandbox Control',
+        section: 'Session Management',
+        items: [
+          {
+            name: '--resume <session>',
+            description: 'Resume a previous session. Use "latest" for most recent or an index number.',
+            type: 'Input',
+          },
+          {
+            name: '--session-file <file>',
+            description: 'Load a session from a JSON file.',
+            type: 'File',
+          },
+          {
+            name: '--session-id <uuid>',
+            description: 'Start a new session with a manually provided UUID.',
+            type: 'Input',
+          },
+          {
+            name: '--list-sessions',
+            description: 'List available sessions for the current project and exit.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--delete-session <index>',
+            description: 'Delete a session by index number (use --list-sessions to see available sessions).',
+            type: 'Input',
+          },
+        ],
+      },
+      {
+        section: 'Tool, Policy & Sandbox Control',
         items: [
           {
             name: '--sandbox',
@@ -223,9 +280,9 @@ const geminiCliArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
-            name: '--sandbox-image',
-            description: 'Sets the sandbox image URI.',
-            type: 'Input',
+            name: '--skip-trust',
+            description: 'Trust the current workspace for this session.',
+            type: 'CheckBox',
           },
           {
             name: '--yolo',
@@ -234,53 +291,29 @@ const geminiCliArguments: ArgumentsData = [
           },
           {
             name: '--approval-mode <mode>',
-            description: 'Sets the approval mode for tool calls.',
+            description: 'Sets the approval mode for tool calls (plan is read-only mode).',
             type: 'DropDown',
-            values: ['default', 'auto_edit', 'yolo'],
+            values: ['default', 'auto_edit', 'yolo', 'plan'],
+          },
+          {
+            name: '--policy <paths>',
+            description: 'Additional policy files or directories to load (comma-separated).',
+            type: 'Input',
+          },
+          {
+            name: '--admin-policy <paths>',
+            description: 'Additional admin policy files or directories to load (comma-separated).',
+            type: 'Input',
+          },
+          {
+            name: '--allowed-mcp-server-names <names>',
+            description: 'Comma-separated list of allowed MCP server names.',
+            type: 'Input',
           },
           {
             name: '--allowed-tools <tool1,tool2,...>',
-            description: 'A comma-separated list of tool names that will bypass the confirmation dialog.',
+            description: '[Deprecated: use --policy] Comma-separated list of tools allowed without confirmation.',
             type: 'Input',
-          },
-        ],
-      },
-      {
-        section: 'Telemetry & Checkpointing',
-        items: [
-          {
-            name: '--telemetry',
-            description: 'Enables telemetry.',
-            type: 'CheckBox',
-          },
-          {
-            name: '--telemetry-target',
-            description: 'Sets the telemetry target.',
-            type: 'DropDown',
-            values: ['local', 'gcp'],
-            defaultValue: 'local',
-          },
-          {
-            name: '--telemetry-otlp-endpoint',
-            description: 'Sets the OTLP endpoint for telemetry.',
-            type: 'Input',
-          },
-          {
-            name: '--telemetry-otlp-protocol',
-            description: 'Sets the OTLP protocol for telemetry.',
-            type: 'DropDown',
-            defaultValue: 'grpc',
-            values: ['grpc', 'http'],
-          },
-          {
-            name: '--telemetry-log-prompts',
-            description: 'Enables logging of prompts for telemetry.',
-            type: 'CheckBox',
-          },
-          {
-            name: '--checkpointing',
-            description: 'Enables checkpointing.',
-            type: 'CheckBox',
           },
         ],
       },
@@ -298,18 +331,18 @@ const geminiCliArguments: ArgumentsData = [
             type: 'CheckBox',
           },
           {
-            name: '--proxy',
-            description: 'Sets the proxy for the CLI.',
-            type: 'Input',
-          },
-          {
             name: '--screen-reader',
             description: 'Enables screen reader mode for better TUI compatibility.',
             type: 'CheckBox',
           },
           {
-            name: '--show-memory-usage',
-            description: 'Displays the current memory usage.',
+            name: '--raw-output',
+            description: 'Disable sanitization of model output (allows ANSI escape sequences).',
+            type: 'CheckBox',
+          },
+          {
+            name: '--accept-raw-output-risk',
+            description: 'Suppress the security warning when using --raw-output.',
             type: 'CheckBox',
           },
         ],
@@ -375,9 +408,9 @@ const geminiCliArguments: ArgumentsData = [
         items: [
           {
             name: 'output.format',
-            description: 'The format of the CLI output (text or json).',
+            description: 'The format of the CLI output (text, json, or stream-json).',
             type: 'DropDown',
-            values: ['text', 'json'],
+            values: ['text', 'json', 'stream-json'],
             defaultValue: 'text',
           },
         ],
@@ -519,6 +552,12 @@ const geminiCliArguments: ArgumentsData = [
             name: 'model.skipNextSpeakerCheck',
             description: 'Skip the next speaker check.',
             type: 'CheckBox',
+          },
+          {
+            name: 'model.requestTimeoutMs',
+            description: 'Override the default 60s API request headers timeout in milliseconds.',
+            type: 'Number',
+            numberMin: 1,
           },
         ],
       },
