@@ -1,4 +1,4 @@
-import {CardMainMethodsInitial, ChosenArgument} from '../../../../../src/common/types/plugins/modules';
+import {CardMainMethodsInitial, ChosenArgument, MainModuleUtils} from '../../../../../src/common/types/plugins/modules';
 import {SMARTGALLERY_ID} from '../../../constants';
 import {getPythonCommandByOs, isWin} from '../../../utils/crossUtils';
 import {isGitTypeInstalled, utilReadArgs, utilRunCommands, utilSaveArgs} from '../../../utils/mainUtils';
@@ -22,6 +22,11 @@ export async function readArgs(dir?: string) {
   return await utilReadArgs(BAT_FILE_NAME, DEFAULT_BATCH_DATA, parseStringToArgs, dir);
 }
 
+async function updateAvailable(utils: MainModuleUtils, dir?: string) {
+  if (!dir) return false;
+  return await utils.isPullAvailable(dir);
+}
+
 const SmartGallery_MM: CardMainMethodsInitial = utils => {
   const installDir = utils.getInstallDir(SMARTGALLERY_ID);
 
@@ -29,6 +34,7 @@ const SmartGallery_MM: CardMainMethodsInitial = utils => {
     getRunCommands: () => getRunCommands(installDir),
     readArgs: () => readArgs(installDir),
     saveArgs: args => saveArgs(args, installDir),
+    updateAvailable: () => updateAvailable(utils, installDir),
     isInstalled: () =>
       isGitTypeInstalled(installDir, 'https://github.com/biagiomaf/smart-comfyui-gallery', [
         'smartgallery.py',

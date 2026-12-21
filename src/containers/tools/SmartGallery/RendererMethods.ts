@@ -160,8 +160,8 @@ function startInstall(stepper: InstallationStepper) {
           stepper.setInstalled(targetDirectory);
           stepper.showFinalStep(
             'success',
-            'ComfyUI LoRA Manager located successfully!',
-            'Pre-installed LoRA Manager detected. Installation skipped as your existing setup is ready to use.',
+            'SmartGallery located successfully!',
+            'Pre-installed SmartGallery detected. Installation skipped as your existing setup is ready to use.',
           );
         } else {
           // Validate by checking for key files
@@ -188,6 +188,27 @@ function startInstall(stepper: InstallationStepper) {
   });
 }
 
+function startUpdate(stepper: InstallationStepper, dir?: string) {
+  const pipCommand = getPythonCommandByOs().pip;
+  stepper.initialSteps(['Pull Changes', 'Install Dependencies', 'Finish']);
+  if (dir) {
+    stepper.executeTerminalCommands('git pull', dir).then(() => {
+      stepper.nextStep().then(() => {
+        stepper.executeTerminalCommands(`${pipCommand} install -r requirements.txt`, dir).then(() => {
+          stepper.setUpdated();
+          stepper.showFinalStep(
+            'success',
+            'SmartGallery Updated Successfully!',
+            'SmartGallery and its dependencies have been updated to the latest version.',
+          );
+        });
+      });
+    });
+  } else {
+    stepper.showFinalStep('error', 'Unable to update SmartGallery');
+  }
+}
+
 async function cardInfo(api: CardInfoApi, callback: CardInfoCallback) {
   return CardInfo(SMARTGALLERY_URL, undefined, api, callback);
 }
@@ -197,7 +218,7 @@ const SMARTGALLERY_RM: CardRendererMethods = {
   parseArgsToString,
   parseStringToArgs,
   cardInfo,
-  manager: {startInstall, updater: {updateType: 'git'}},
+  manager: {startInstall, updater: {updateType: 'stepper', startUpdate}},
 };
 
 export default SMARTGALLERY_RM;
