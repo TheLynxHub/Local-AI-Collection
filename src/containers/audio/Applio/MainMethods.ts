@@ -1,5 +1,5 @@
 import {CardMainMethodsInitial} from '../../../../../src/common/types/plugins/modules';
-import {AG_ID} from '../../../constants';
+import {APPLIO_ID} from '../../../constants';
 import {isWin} from '../../../utils/crossUtils';
 import {isGitTypeInstalled, utilRunCommands} from '../../../utils/mainUtils';
 
@@ -10,7 +10,7 @@ async function getRunCommands(dir?: string): Promise<string | string[]> {
 }
 
 const Applio_MM: CardMainMethodsInitial = utils => {
-  const installDir = utils.getInstallDir(AG_ID);
+  const installDir = utils.getInstallDir(APPLIO_ID);
 
   return {
     getRunCommands: () => getRunCommands(installDir),
