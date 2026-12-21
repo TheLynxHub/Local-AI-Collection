@@ -123,7 +123,7 @@ function startInstall(stepper: InstallationStepper) {
         stepper.nextStep().then(() => {
           stepper.executeTerminalCommands('bun install', dir).then(() => {
             stepper.nextStep().then(() => {
-              stepper.executeTerminalCommands('bun run desktop-prod', dir).then(() => {
+              stepper.executeTerminalCommands(['bun run setup:api', 'bun run build'], dir).then(() => {
                 stepper.setInstalled(dir);
                 stepper.showFinalStep(
                   'success',
@@ -201,7 +201,7 @@ function startInstall(stepper: InstallationStepper) {
 
 function startUpdate(stepper: InstallationStepper, dir?: string) {
   stepper.initialSteps(['Fetch Changes', 'Install Dependencies', 'Build Studio', 'Completed']);
-  stepper.executeTerminalCommands(['git pull', 'bun install', 'bun run desktop-prod'], dir).then(() => {
+  stepper.executeTerminalCommands(['git pull', 'bun install', 'bun run setup:api', 'bun run build'], dir).then(() => {
     stepper.setUpdated();
     stepper.showFinalStep(
       'success',
