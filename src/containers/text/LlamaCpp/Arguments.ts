@@ -92,6 +92,35 @@ const llamaCppArguments: ArgumentsData = [
             type: 'CheckBox',
             defaultValue: true,
           },
+          {
+            name: '--service-sock',
+            description: 'For router server, UNIX socket path (ending in .sock) of the service API.',
+            type: 'Input',
+          },
+          {
+            name: '--cache-ram',
+            description: 'Maximum RAM prompt cache size in MiB (-1 for unlimited, 0 to disable).',
+            type: 'Number',
+            defaultValue: 8192,
+            numberMin: -1,
+          },
+          {
+            name: '--cache-disk',
+            description: 'Experimental: directory for persistent disk prompt cache (requires --cache-ram).',
+            type: 'Directory',
+          },
+          {
+            name: '--cache-disk-max-size',
+            description: 'Maximum size of the disk prompt cache directory in MiB (-1 for no limit).',
+            type: 'Number',
+            numberMin: -1,
+          },
+          {
+            name: '--cache-disk-min-tokens',
+            description: 'Minimum number of tokens for a prompt to be saved to the disk prompt cache.',
+            type: 'Number',
+            numberMin: 0,
+          },
         ],
       },
       {
@@ -230,16 +259,18 @@ const llamaCppArguments: ArgumentsData = [
           },
           {
             name: '--cache-type-k',
-            description: 'KV cache data type for K (-ctk): f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1.',
+            description:
+              'KV cache data type for K (-ctk): f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1.',
             type: 'DropDown',
-            values: ['f16', 'f32', 'bf16', 'q8_0', 'q4_0', 'q4_1', 'iq4_nl', 'q5_0', 'q5_1'],
+            values: ['f16', 'f32', 'bf16', 'f8_e4m3', 'q8_0', 'q4_0', 'q4_1', 'iq4_nl', 'q5_0', 'q5_1'],
             defaultValue: 'f16',
           },
           {
             name: '--cache-type-v',
-            description: 'KV cache data type for V (-ctv): f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1.',
+            description:
+              'KV cache data type for V (-ctv): f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1.',
             type: 'DropDown',
-            values: ['f16', 'f32', 'bf16', 'q8_0', 'q4_0', 'q4_1', 'iq4_nl', 'q5_0', 'q5_1'],
+            values: ['f16', 'f32', 'bf16', 'f8_e4m3', 'q8_0', 'q4_0', 'q4_1', 'iq4_nl', 'q5_0', 'q5_1'],
             defaultValue: 'f16',
           },
           {
@@ -278,6 +309,19 @@ const llamaCppArguments: ArgumentsData = [
             type: 'Number',
             defaultValue: 0,
             numberMin: 0,
+          },
+          {
+            name: '--moe-cache-cpu-share',
+            description: 'Share of MoE cache misses computed on CPU instead of uploading to GPU (0 to 1).',
+            type: 'Number',
+            numberMin: 0,
+            numberMax: 1,
+            numberStep: 0.05,
+          },
+          {
+            name: '--moe-cache-fit',
+            description: 'Automatically pick unset MoE cache arguments based on free memory and CPUs.',
+            type: 'CheckBox',
           },
           {
             name: '--n-cpu-ffn',
@@ -342,6 +386,16 @@ const llamaCppArguments: ArgumentsData = [
             name: '--mcp-servers-config',
             description: 'Path to JSON file with MCP server definitions (Cursor-compatible format).',
             type: 'File',
+          },
+          {
+            name: '--ui-mcp-proxy',
+            description: 'Enable MCP CORS proxy so Llama Chat can reach public MCP servers without CORS headers.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--ui-mcp-proxy-allow-private-urls',
+            description: 'Allow --ui-mcp-proxy to reach local or private network addresses (trusted networks only).',
+            type: 'CheckBox',
           },
         ],
       },
@@ -587,6 +641,21 @@ const llamaCppArguments: ArgumentsData = [
             name: '--skip-chat-parsing',
             description: 'Force pure content parser even if Jinja template is specified.',
             type: 'CheckBox',
+          },
+          {
+            name: '--no-chat-input-special',
+            description: 'Do not parse special tokens from user input messages in chat completions.',
+            type: 'CheckBox',
+          },
+          {
+            name: '--json-schema',
+            description: 'JSON schema string to constrain generations (e.g. {"type": "object"}).',
+            type: 'Input',
+          },
+          {
+            name: '--json-schema-file',
+            description: 'Path to a file containing a JSON schema to constrain generations.',
+            type: 'File',
           },
           {
             name: '--prefill-assistant',
