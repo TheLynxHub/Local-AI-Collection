@@ -1,7 +1,7 @@
-import {CardMainMethodsInitial, ChosenArgument, MainModuleUtils} from '../../../../../src/common/types/plugins/modules';
+import {CardMainMethodsInitial, ChosenArgument} from '../../../../../src/common/types/plugins/modules';
 import {COMFYUI_ID} from '../../../constants';
 import {getPythonCommandByOs, isWin} from '../../../utils/crossUtils';
-import {checkWhich, isGitTypeInstalled, utilReadArgs, utilRunCommands, utilSaveArgs} from '../../../utils/mainUtils';
+import {isGitTypeInstalled, utilReadArgs, utilRunCommands, utilSaveArgs} from '../../../utils/mainUtils';
 import {parseArgsToString, parseStringToArgs} from './RendererMethods';
 
 const BAT_FILE_NAME = isWin ? 'lynx-user.bat' : 'lynx-user.sh';
@@ -22,10 +22,6 @@ export async function readArgs(dir?: string) {
   return await utilReadArgs(BAT_FILE_NAME, DEFAULT_BATCH_DATA, parseStringToArgs, dir);
 }
 
-function mainIpc(ipc: MainModuleUtils['ipc']) {
-  ipc.handle('Comfy_isCondaInstalled', async () => checkWhich('conda'));
-}
-
 const Comfy_MM: CardMainMethodsInitial = utils => {
   const installDir = utils.getInstallDir(COMFYUI_ID);
 
@@ -34,7 +30,6 @@ const Comfy_MM: CardMainMethodsInitial = utils => {
     readArgs: () => readArgs(installDir),
     saveArgs: args => saveArgs(args, installDir),
     isInstalled: () => isGitTypeInstalled(installDir, 'https://github.com/Comfy-Org/ComfyUI', ['main.py', 'comfy']),
-    mainIpc: () => mainIpc(utils.ipc),
   };
 };
 

@@ -7,12 +7,37 @@ import {
   CardRendererMethods,
   ChosenArgument,
   InstallationStepper,
+  UserInputResult,
 } from '../../../../../src/common/types/plugins/modules';
-import {getPythonCommandByOs, isWin, parseCustomArg} from '../../../utils/crossUtils';
+import {getPythonCommandByOs, isLinux, isMac, isWin, parseCustomArg} from '../../../utils/crossUtils';
 import {CardInfo, catchAddress, getArgumentType, isValidArg, removeEscapes} from '../../../utils/rendererUtils';
 import comfyArguments from './Arguments';
+import {
+  AMD_ROCM10_TARGETS,
+  buildDependencyCommands,
+  buildPostInstallArgs,
+  buildPyTorchCommand,
+  ComfyInstallChoices,
+  COMFYUI_URL,
+  getPyTorchBackendsForPlatform,
+  getStarterAlerts,
+  LINUX_ROCM_HSA_OVERRIDES,
+  OsPlatform,
+  resolveAmdRocm10Extra,
+  resolveBackendId,
+  resolveLinuxHsaOverride,
+} from './installerConfig';
 
-const COMFYUI_URL = 'https://github.com/Comfy-Org/ComfyUI';
+function getCurrentPlatform(): OsPlatform {
+  if (isMac) return 'mac';
+  if (isLinux) return 'linux';
+  return 'win';
+}
+
+function getInputValue<T extends string | boolean>(results: UserInputResult[], id: string, fallback: T): T {
+  const match = results.find(item => item.id === id);
+  return match !== undefined ? (match.result as T) : fallback;
+}
 
 function isEnvironmentVariable(name: string): boolean {
   for (const arg of comfyArguments) {
@@ -80,9 +105,12 @@ export function parseStringToArgs(args: string): ChosenArgument[] {
     // Check for environment variables (export on Linux, set on Windows)
     if (line.startsWith('export ') || line.startsWith('set ')) {
       const prefix = line.startsWith('export ') ? 'export ' : 'set ';
-      let [name, value] = line.replace(prefix, '').split('=');
-      name = removeEscapes(name.trim());
-      value = removeEscapes(value.trim());
+      const [rawName, ...rawValueParts] = line.replace(prefix, '').split('=');
+      const name = removeEscapes((rawName || '').trim());
+      let value = removeEscapes(rawValueParts.join('=').trim());
+      if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
+        value = value.slice(1, -1);
+      }
 
       if (isValidArg(name, comfyArguments) && isEnvironmentVariable(name)) {
         argResult.push({name, value});
@@ -126,211 +154,192 @@ export function parseStringToArgs(args: string): ChosenArgument[] {
   return argResult;
 }
 
-function startInstall(stepper: InstallationStepper) {
-  const selectOptions = [
-    'NONE',
-    'NVIDIA CU130',
-    'NVIDIA CU132 Nightly',
-    'AMD GPUs (Windows) ROCm 10.0',
-    'AMD GPUs (Linux only) ROCm 7.2',
-    'AMD GPUs (Linux only) ROCm 7.2 Nightly',
-    'Mac Apple silicon',
-    'Mac Apple silicon (Conda)',
-    'Mac x86 (Conda)',
-    'Intel GPUs (Windows and Linux)',
-    'Intel GPUs Nightly (Windows and Linux)',
-  ];
+async function runInstallFlow(stepper: InstallationStepper): Promise<void> {
+  const platform = getCurrentPlatform();
+  const {pip: pipCmd} = getPythonCommandByOs();
+  const backendOptions = getPyTorchBackendsForPlatform(platform);
 
-  const getPyTorchInstallCommand = (selectedOption: string) => {
-    switch (selectedOption) {
-      case 'Mac Apple silicon':
-        return (
-          'pip3 install --pre torch torchvision torchaudio --extra-index-url ' +
-          'https://download.pytorch.org/whl/nightly/cpu'
-        );
-      case 'Mac Apple silicon (Conda)':
-        return 'conda install pytorch torchvision torchaudio -c pytorch-nightly';
-      case 'Mac x86 (Conda)':
-        return 'conda install pytorch torchvision torchaudio -c pytorch-nightly';
+  stepper.initialSteps([
+    {title: 'ComfyUI', alerts: getStarterAlerts(platform)},
+    'Clone',
+    'Configure',
+    'Install PyTorch',
+    'Dependencies',
+    'Finish',
+  ]);
 
-      case 'AMD GPUs (Linux only) ROCm 7.2':
-        return 'pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/rocm7.2';
-      case 'AMD GPUs (Linux only) ROCm 7.2 Nightly':
-        return (
-          'pip install --pre torch torchvision torchaudio --index-url ' +
-          'https://download.pytorch.org/whl/nightly/rocm7.2'
-        );
+  const {targetDirectory, chosen} = await stepper.starterStep();
 
-      case 'AMD GPUs (Windows) ROCm 10.0':
-        return (
-          'pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ ' +
-          '"torch[device-all]==2.13.0+rocm10.0.0" "torchvision[device-all]==0.28.0+rocm10.0.0" ' +
-          '"torchaudio==2.11.0.2+rocm10.0.0"'
-        );
+  if (chosen === 'install') {
+    await stepper.nextStep();
+    const dir = await stepper.cloneRepository(COMFYUI_URL);
 
-      case 'Intel GPUs (Windows and Linux)':
-        return 'pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/xpu';
-      case 'Intel GPUs Nightly (Windows and Linux)':
-        return (
-          'pip install --pre torch torchvision torchaudio --index-url ' + 'https://download.pytorch.org/whl/nightly/xpu'
-        );
+    await stepper.nextStep();
+    const baseResults = await stepper.collectUserInput(
+      [
+        {
+          id: 'pytorch_backend',
+          type: 'select',
+          label: 'PyTorch Hardware Backend',
+          selectOptions: backendOptions.map(option => option.label),
+          defaultValue: backendOptions[0].label,
+          isRequired: true,
+        },
+        {
+          id: 'install_manager',
+          type: 'checkbox',
+          label: 'Install & Enable ComfyUI-Manager (--enable-manager)',
+          defaultValue: true,
+        },
+        {
+          id: 'enable_auto_preview',
+          type: 'checkbox',
+          label: 'Enable Sampler Previews (--preview-method auto)',
+          defaultValue: false,
+        },
+      ],
+      'Configure ComfyUI Installation',
+    );
 
-      default:
-      case 'NVIDIA CU130':
-        return 'pip install torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/cu130';
-      case 'NVIDIA CU132 Nightly':
-        return (
-          'pip install --pre torch torchvision torchaudio --index-url ' +
-          'https://download.pytorch.org/whl/nightly/cu132'
-        );
-    }
-  };
+    const selectedBackendLabel = getInputValue<string>(baseResults, 'pytorch_backend', backendOptions[0].label);
+    const backendId = resolveBackendId(selectedBackendLabel, platform);
+    const installManager = getInputValue<boolean>(baseResults, 'install_manager', true);
+    const enableAutoPreview = getInputValue<boolean>(baseResults, 'enable_auto_preview', false);
 
-  const installReqs = (dir: string) => {
-    stepper
-      .executeTerminalCommands(['pip install -r requirements.txt', 'pip install -r manager_requirements.txt'], dir)
-      .then(() => {
-        stepper.setInstalled(dir);
-        stepper.postInstall.config({
-          customArguments: {
-            presetName: 'Lynx Config',
-            customArguments: [
-              {
-                name: '--enable-manager',
-                value: '',
-              },
-            ],
+    let amdRocm10Extra: string | undefined;
+    let linuxHsaOverride: string | undefined;
+    let enableTunableOp = false;
+
+    if (backendId === 'amd-win-rocm10') {
+      const amdResults = await stepper.collectUserInput(
+        [
+          {
+            id: 'amd_rocm10_target',
+            type: 'select',
+            label: 'AMD GPU Target (ROCm 10.0 device extra)',
+            selectOptions: AMD_ROCM10_TARGETS.map(target => target.label),
+            defaultValue: AMD_ROCM10_TARGETS[0].label,
+            isRequired: true,
           },
-        });
-        stepper.showFinalStep(
-          'success',
-          'ComfyUI installation complete!',
-          'All installation steps completed successfully. ' + 'Your ComfyUI environment is now ready for use.',
-        );
-      });
-  };
+          {
+            id: 'amd_tunableop',
+            type: 'checkbox',
+            label: 'Enable PYTORCH_TUNABLEOP_ENABLED=1 (faster after slow first run)',
+            defaultValue: false,
+          },
+        ],
+        'AMD ROCm 10.0 — Select GPU Target',
+      );
 
-  const getMacCondaInstallCommand = (selectedOption: string) => {
-    switch (selectedOption) {
-      case 'Mac x86 (Conda)':
-        return [
-          'curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-x86_64.sh',
-          'sh Miniconda3-latest-MacOSX-x86_64.sh',
-        ];
-      case 'Mac Apple silicon (Conda)':
-      default:
-        return [
-          'curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh',
-          'sh Miniconda3-latest-MacOSX-arm64.sh',
-        ];
+      const selectedTargetLabel = getInputValue<string>(amdResults, 'amd_rocm10_target', AMD_ROCM10_TARGETS[0].label);
+      amdRocm10Extra = resolveAmdRocm10Extra(selectedTargetLabel);
+      enableTunableOp = getInputValue<boolean>(amdResults, 'amd_tunableop', false);
+    } else if (backendId === 'amd-linux-rocm72' || backendId === 'amd-linux-rocm72-nightly') {
+      const rocmResults = await stepper.collectUserInput(
+        [
+          {
+            id: 'amd_linux_hsa_override',
+            type: 'select',
+            label: 'HSA_OVERRIDE_GFX_VERSION (Only for officially unsupported AMD GPUs)',
+            selectOptions: LINUX_ROCM_HSA_OVERRIDES.map(option => option.label),
+            defaultValue: LINUX_ROCM_HSA_OVERRIDES[0].label,
+            isRequired: true,
+          },
+          {
+            id: 'amd_tunableop',
+            type: 'checkbox',
+            label: 'Enable PYTORCH_TUNABLEOP_ENABLED=1 (faster after slow first run)',
+            defaultValue: false,
+          },
+        ],
+        'AMD ROCm (Linux) — Optional Settings',
+      );
+
+      const selectedHsaLabel = getInputValue<string>(
+        rocmResults,
+        'amd_linux_hsa_override',
+        LINUX_ROCM_HSA_OVERRIDES[0].label,
+      );
+      linuxHsaOverride = resolveLinuxHsaOverride(selectedHsaLabel);
+      enableTunableOp = getInputValue<boolean>(rocmResults, 'amd_tunableop', false);
     }
-  };
 
-  stepper.initialSteps(['ComfyUI', 'Clone', 'PyTorch Version', 'Install PyTorch', 'Install Dependencies', 'Finish']);
+    const choices: ComfyInstallChoices = {
+      backendId,
+      amdRocm10Extra,
+      linuxHsaOverride,
+      enableTunableOp,
+      installManager,
+      enableAutoPreview,
+    };
 
-  stepper.starterStep().then(({targetDirectory, chosen}) => {
-    if (chosen === 'install') {
-      stepper.nextStep().then(() => {
-        stepper.cloneRepository(COMFYUI_URL).then(dir => {
-          stepper.nextStep().then(() => {
-            stepper
-              .collectUserInput([
-                {
-                  id: 'gpu_type',
-                  type: 'select',
-                  label: 'Please Select PyTorch Version (Gpu)',
-                  selectOptions,
-                  defaultValue: selectOptions[0],
-                  isRequired: true,
-                },
-              ])
-              .then(result => {
-                const selectedOption = result[0].result as string;
-                if (selectedOption === 'NONE') {
-                  // Skip PyTorch install, go directly to dependencies
-                  stepper.nextStep().then(() => {
-                    stepper.nextStep().then(() => {
-                      installReqs(dir);
-                    });
-                  });
-                } else if (selectedOption === 'Mac x86 (Conda)' || selectedOption === 'Mac Apple silicon (Conda)') {
-                  stepper.ipc.invoke('Comfy_isCondaInstalled').then((isInstalled: boolean) => {
-                    if (isInstalled) {
-                      stepper.nextStep().then(() => {
-                        stepper.executeTerminalCommands(getPyTorchInstallCommand(selectedOption), dir).then(() => {
-                          stepper.nextStep().then(() => {
-                            installReqs(dir);
-                          });
-                        });
-                      });
-                    } else {
-                      stepper.initialSteps([
-                        'ComfyUI',
-                        'Clone',
-                        'PyTorch Version',
-                        'Conda',
-                        'Install PyTorch',
-                        'Dependencies',
-                        'Finish',
-                      ]);
-                      stepper.nextStep().then(() => {
-                        stepper.executeTerminalCommands(getMacCondaInstallCommand(selectedOption), dir).then(() => {
-                          stepper.nextStep().then(() => {
-                            stepper.executeTerminalCommands(getPyTorchInstallCommand(selectedOption), dir).then(() => {
-                              stepper.nextStep().then(() => {
-                                installReqs(dir);
-                              });
-                            });
-                          });
-                        });
-                      });
-                    }
-                  });
-                } else {
-                  stepper.nextStep().then(() => {
-                    stepper.executeTerminalCommands(getPyTorchInstallCommand(selectedOption), dir).then(() => {
-                      stepper.nextStep().then(() => {
-                        installReqs(dir);
-                      });
-                    });
-                  });
-                }
-              });
-          });
-        });
-      });
-    } else if (targetDirectory) {
-      // First try git validation
-      stepper.utils.validateGitRepository(targetDirectory, COMFYUI_URL).then(isValid => {
-        if (isValid) {
-          stepper.setInstalled(targetDirectory);
-          stepper.showFinalStep(
-            'success',
-            'ComfyUI located successfully!',
-            'Pre-installed ComfyUI detected. Installation skipped as your existing setup is ready to use.',
-          );
-        } else {
-          // Fallback to file-based detection if git validation fails
-          stepper.utils.verifyFilesExist(targetDirectory, ['comfy', 'main.py']).then(filesExist => {
-            if (filesExist) {
-              stepper.setInstalled(targetDirectory);
-              stepper.showFinalStep(
-                'success',
-                `ComfyUI located successfully!`,
-                `Detected a manual installation of ComfyUI. Note: Because this is not a Git repository,` +
-                  ' automatic updates and certain version-dependent features may not work as expected.',
-              );
-            } else {
-              stepper.showFinalStep(
-                'error',
-                'Unable to locate ComfyUI!',
-                'Please ensure you have selected the correct folder containing the ComfyUI installation ',
-              );
-            }
-          });
-        }
+    const pytorchCommand = buildPyTorchCommand(backendId, pipCmd, platform, amdRocm10Extra);
+
+    await stepper.nextStep();
+    if (pytorchCommand) {
+      await stepper.executeTerminalCommands(pytorchCommand, dir);
+    }
+
+    await stepper.nextStep();
+    await stepper.executeTerminalCommands(buildDependencyCommands(pipCmd, installManager), dir);
+
+    stepper.setInstalled(dir);
+
+    const postInstallArgs = buildPostInstallArgs(choices);
+    if (postInstallArgs.length > 0) {
+      stepper.postInstall.config({
+        customArguments: {
+          presetName: 'Lynx Config',
+          customArguments: postInstallArgs,
+        },
       });
     }
+
+    const targetSuffix = amdRocm10Extra ? ` (${amdRocm10Extra})` : '';
+    stepper.showFinalStep(
+      'success',
+      'ComfyUI installation complete!',
+      `Configured with ${selectedBackendLabel}${targetSuffix}. ` +
+        'Place checkpoints in models/checkpoints and VAEs in models/vae.',
+    );
+    return;
+  }
+
+  if (targetDirectory) {
+    const isValidGit = await stepper.utils.validateGitRepository(targetDirectory, COMFYUI_URL);
+    if (isValidGit) {
+      stepper.setInstalled(targetDirectory);
+      stepper.showFinalStep(
+        'success',
+        'ComfyUI located successfully!',
+        'Pre-installed ComfyUI detected. Installation skipped as your existing setup is ready to use.',
+      );
+      return;
+    }
+
+    const filesExist = await stepper.utils.verifyFilesExist(targetDirectory, ['comfy', 'main.py']);
+    if (filesExist) {
+      stepper.setInstalled(targetDirectory);
+      stepper.showFinalStep(
+        'success',
+        'ComfyUI located successfully!',
+        'Detected a manual installation of ComfyUI. Note: Because this is not a Git repository,' +
+          ' automatic updates and certain version-dependent features may not work as expected.',
+      );
+    } else {
+      stepper.showFinalStep(
+        'error',
+        'Unable to locate ComfyUI!',
+        'Please ensure you have selected the correct folder containing the ComfyUI installation.',
+      );
+    }
+  }
+}
+
+function startInstall(stepper: InstallationStepper) {
+  runInstallFlow(stepper).catch(error => {
+    const message = error instanceof Error ? error.message : String(error);
+    stepper.showFinalStep('error', 'ComfyUI installation failed', message);
   });
 }
 
