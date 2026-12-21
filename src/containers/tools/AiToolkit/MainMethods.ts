@@ -45,8 +45,7 @@ const AIToolkit_MM: CardMainMethodsInitial = utils => {
     getRunCommands: () => getRunCommands(installDir),
     readArgs: () => readArgs(installDir),
     saveArgs: args => saveArgs(args, installDir),
-    isInstalled: () =>
-      isGitTypeInstalled(installDir, 'https://github.com/ostris/ai-toolkit', ['run.py', 'package.json']),
+    isInstalled: () => isGitTypeInstalled(installDir, 'https://github.com/ostris/ai-toolkit', ['run.py', 'toolkit']),
     mainIpc: () => mainIpc(utils),
   };
 };

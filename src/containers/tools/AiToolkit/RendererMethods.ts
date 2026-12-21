@@ -122,8 +122,8 @@ function startInstall(stepper: InstallationStepper) {
                 stepper.nextStep().then(() => {
                   stepper
                     .executeTerminalCommands(
-                      `${pipCommand} install --no-cache-dir torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1 ` +
-                        '--index-url https://download.pytorch.org/whl/cu128',
+                      `${pipCommand} install --no-cache-dir torch==2.13.0 torchvision==0.28.0 torchaudio==2.11.0 ` +
+                        '--index-url https://download.pytorch.org/whl/cu130',
                       dir,
                     )
                     .then(() => {
