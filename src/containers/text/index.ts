@@ -1,9 +1,19 @@
 import {PagesData} from '../../../../src/common/types/plugins/modules';
-import {BOLT_DIY_ID, LLAMA_CPP_ID, LoLLMS_ID, OPEN_WEBUI_ID, SILLYTAVERN_ID, TG_ID} from '../../constants';
+import {
+  BOLT_DIY_ID,
+  LLAMA_CPP_ID,
+  LoLLMS_ID,
+  MARINARA_ENGINE_ID,
+  OPEN_WEBUI_ID,
+  SILLYTAVERN_ID,
+  TG_ID,
+} from '../../constants';
 import BOLT_DIY_RM from './BoltDiy/RendererMethods';
 import llamaArguments from './LlamaCpp/Arguments';
 import LLAMA_CPP_RM from './LlamaCpp/RendererMethods';
 import LoLLM_RM from './LoLLMs/RendererMethods';
+import marinaraEngineArguments from './MarinaraEngine/Arguments';
+import MARINARA_ENGINE_RM from './MarinaraEngine/RendererMethods';
 import openArguments from './OpenWebUi/Arguments';
 import OPEN_WEBUI_RM from './OpenWebUi/RendererMethods';
 import sillyArguments from './SillyTavern/Arguments';
@@ -71,6 +81,19 @@ const textPage: PagesData = {
       arguments: sillyArguments,
       methods: SILLYTAVERN_RM,
       installationType: 'git',
+    },
+    {
+      id: MARINARA_ENGINE_ID,
+      title: 'Marinara Engine',
+      description: 'Plug-and-play AI chat, roleplay, and game engine with sprites, agents, and local-first storage.',
+      repoUrl: 'https://github.com/Pasta-Devs/Marinara-Engine',
+      type: 'text',
+      developer: 'Pasta-Devs',
+      installationType: 'others',
+      uninstallType: 'removeFolder',
+      supportCustomArguments: true,
+      arguments: marinaraEngineArguments,
+      methods: MARINARA_ENGINE_RM,
     },
     {
       id: LoLLMS_ID,

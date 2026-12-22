@@ -23,6 +23,7 @@ import {
   LLAMA_FACTORY_ID,
   LoLLMS_ID,
   LORA_MANAGER_ID,
+  MARINARA_ENGINE_ID,
   N8N_ID,
   ONETRAINER_ID,
   OPEN_WEBUI_ID,
@@ -64,6 +65,7 @@ import McMonkey_MM from './containers/image/SwarmUi/MainMethods';
 import BOLT_DIY_MM from './containers/text/BoltDiy/MainMethods';
 import LlamaCpp_MM from './containers/text/LlamaCpp/MainMethods';
 import LoLLM_MM from './containers/text/LoLLMs/MainMethods';
+import MarinaraEngine_MM from './containers/text/MarinaraEngine/MainMethods';
 import OpenWebUI_MM from './containers/text/OpenWebUi/MainMethods';
 import Silly_MM from './containers/text/SillyTavern/MainMethods';
 import Ooba_MM from './containers/text/TextGenOobabooga/MainMethods';
@@ -92,6 +94,7 @@ export default async function initialModule(utils: MainModuleUtils): Promise<Mai
     {id: TTS_ID, methods: () => Rsx_MM(utils)},
     {id: AG_ID, methods: () => Gitmylo_MM(utils)},
     {id: SILLYTAVERN_ID, methods: () => Silly_MM(utils)},
+    {id: MARINARA_ENGINE_ID, methods: () => MarinaraEngine_MM(utils)},
     {id: SD_UIUX_ID, methods: () => A1_MM(utils, 'https://github.com/anapnoe/stable-diffusion-webui-ux')},
     {id: AITOOLKIT_ID, methods: () => AIToolkit_MM(utils)},
     {id: SMARTGALLERY_ID, methods: () => SmartGallery_MM(utils)},

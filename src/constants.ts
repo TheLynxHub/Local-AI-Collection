@@ -22,6 +22,7 @@ export const LLAMA_FACTORY_ID = 'LlamaFactory_AI';
 // Text Generation
 export const TG_ID = 'Oobabooga_TG';
 export const SILLYTAVERN_ID = 'SillyTavern_TG';
+export const MARINARA_ENGINE_ID = 'MarinaraEngine_TG';
 export const OPEN_WEBUI_ID = 'OpenWebUI_TG';
 export const BOLT_DIY_ID = 'BoltDiy_TG';
 export const FLOWISEAI_ID = 'FlowiseAI_TG';
