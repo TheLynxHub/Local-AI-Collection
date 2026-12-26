@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "17.1.0",
+      "engines": {
+        "moduleApi": "^2.1.0"
+      },
+      "stage": "public",
+      "platforms": ["win32", "linux", "darwin"]
+    },
+    {
       "version": "17.0.0",
       "commit": "0bff61e",
       "engines": {
@@ -137,6 +145,46 @@
     }
   ],
   "changes": [
+    {
+      "version": "17.1.0",
+      "date": "2026-12-26",
+      "items": [
+        {
+          "✨ New": ["Added Marinara Engine with .env merge support and Node.js 24+ install check."]
+        },
+        {
+          "⚡ Improvements": [
+            "ComfyUI: Overhauled installer with OS-aware backends and a full AMD ROCm 10.0 GPU target picker.",
+            "TTS WebUI: Migrated installer, updater, and launcher to the Go binary release zip.",
+            "audio.cpp WebUI: Added Vulkan portable runtime support to installer and updater.",
+            "InvokeAI: Updated v7 PyTorch backends (cu130, rocm10.1, xpu) and fixed the Unix updater.",
+            "llama.cpp: Added Ubuntu CUDA, Windows ARM64 Vulkan, and Snapdragon release targets.",
+            "Bolt.diy: Switched install, update, and run commands to pnpm.",
+            "Kohya's GUI: Migrated to gui-uv launchers and submodule-based install/update.",
+            "AI Toolkit: Updated PyTorch to 2.13/cu130 and fixed install detection.",
+            "Unsloth Studio: Skipped interactive autostart on install and switched updater to unsloth studio update.",
+            "Claude Code: Switched updater to claude update and check latest Claude Code releases.",
+            "Updated arguments, flags, environment variables, and defaults to the latest upstream options across 23 modules."
+          ]
+        },
+        {
+          "🪲 Bug Fixes": [
+            "Hermes Agent: Updated installer script URLs to hermesagent.com.",
+            "Flowise / Gemini CLI / n8n: Updated updaters to use @latest with npm v12+ flags.",
+            "Langflow: Use uv pip install -U for install and update.",
+            "Applio: Fixed card ID reference (APPLIO_ID) in MainMethods.",
+            "VoiceStudio: Run setup:api and build instead of blocking desktop-prod during install and update.",
+            "SD Forge AMDGPU: Fixed extensions folder path in cardInfo.",
+            "SwarmUI: Use launch-macos.sh on macOS and fixed proxy flag underscore names and default casing.",
+            "LoLLMs: Fixed pip install working directory and lollms_core editable install command.",
+            "Open WebUI / ComfyUI LoRA Manager: Use OS-aware pip command for install and update.",
+            "SillyTavern: Switched to config.yaml and Start.bat.",
+            "LLaMA Factory: Install metrics via requirements/metrics.txt.",
+            "SmartGallery: Update dependencies on update and fix locate message."
+          ]
+        }
+      ]
+    },
     {
       "version": "17.0.0",
       "date": "2026-10-12",
